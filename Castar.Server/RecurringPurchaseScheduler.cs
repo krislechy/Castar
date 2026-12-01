@@ -71,14 +71,27 @@ internal sealed class RecurringPurchaseScheduler(IServiceScopeFactory scopes, Bu
             return;
         }
 
-        var delay = due.Value - clock.GetUtcNow().UtcDateTime;
-        if (delay <= TimeSpan.Zero)
-            return;
+        // A relative timer can stop advancing during system sleep. Recheck UTC in memory
+        // so a missed deadline is caught promptly without querying SQLite on every tick.
+        var maximumDelay = TimeSpan.FromMinutes(1);
         using var wait = CancellationTokenSource.CreateLinkedTokenSource(token);
-        var timer = Task.Delay(delay > TimeSpan.FromDays(1) ? TimeSpan.FromDays(1) : delay, clock, wait.Token);
         var changed = changes.Reader.ReadAsync(wait.Token).AsTask();
-        await Task.WhenAny(timer, changed);
-        await wait.CancelAsync();
+        try
+        {
+            while (!changed.IsCompleted)
+            {
+                var remaining = due.Value - clock.GetUtcNow().UtcDateTime;
+                if (remaining <= TimeSpan.Zero)
+                    break;
+
+                var timer = Task.Delay(remaining < maximumDelay ? remaining : maximumDelay, clock, wait.Token);
+                await Task.WhenAny(timer, changed);
+            }
+        }
+        finally
+        {
+            await wait.CancelAsync();
+        }
         token.ThrowIfCancellationRequested();
     }
 

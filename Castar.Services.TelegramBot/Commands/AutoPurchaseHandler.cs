@@ -52,7 +52,7 @@ public sealed partial class CommandHandler
         {
             if (receiptQueue is not null && await receiptQueue.ContainsAsync(provider.Id, source, cancellationToken))
             {
-                await ReplyAsync(bot, message, "Этот чек уже в очереди.", cancellationToken);
+                await ReplyAsync(bot, message, await ReceiptQueueMessageAsync(provider.Id, source, true, cancellationToken), cancellationToken);
                 continue;
             }
 
@@ -74,12 +74,12 @@ public sealed partial class CommandHandler
                 if (await receiptQueue.EnqueueAsync(request, retryAfter, cancellationToken))
                 {
                     var acknowledgement = await bot.SendMessage(message.Chat.Id,
-                        "Чек в очереди. Повторим запрос автоматически.", replyParameters: message.MessageId,
+                        await ReceiptQueueMessageAsync(provider.Id, source, false, cancellationToken), replyParameters: message.MessageId,
                         cancellationToken: cancellationToken);
                     await receiptQueue.SetAcknowledgementAsync(provider.Id, source, acknowledgement.MessageId, cancellationToken);
                 }
                 else
-                    await ReplyAsync(bot, message, "Этот чек уже в очереди.", cancellationToken);
+                    await ReplyAsync(bot, message, await ReceiptQueueMessageAsync(provider.Id, source, true, cancellationToken), cancellationToken);
                 continue;
             }
             catch (Exception ex) when (ReceiptProviderFailure.GetPermanentMessage(ex) is { } error)
@@ -104,6 +104,20 @@ public sealed partial class CommandHandler
 
             await NotifyUsersAsync(bot, result.ToString(), cancellationToken);
         }
+    }
+
+    private async Task<string> ReceiptQueueMessageAsync(string providerId, string source, bool existing,
+        CancellationToken cancellationToken)
+    {
+        var next = await receiptQueue!.GetNextAttemptUtcAsync(providerId, source, cancellationToken);
+        var prefix = existing ? "Этот чек уже в очереди." : "Поставщик чеков временно недоступен. Чек добавлен в очередь.";
+        if (next is not { } due)
+            return prefix + " Обработка продолжается.";
+
+        var utc = DateTime.SpecifyKind(due, DateTimeKind.Utc);
+        return utc <= DateTime.UtcNow
+            ? prefix + " Срок повтора наступил. Ожидается обработка сервером."
+            : prefix + $" Следующая попытка: {utc:dd.MM.yyyy HH:mm:ss} UTC.";
     }
 
     private static async Task<string?> DecodeImageAsync(

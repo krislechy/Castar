@@ -28,6 +28,15 @@ internal sealed class ReceiptImportQueue(IServiceScopeFactory scopes, SettingsMo
         return await db.QueuedReceipts.AnyAsync(receipt => receipt.Key == key, cancellationToken);
     }
 
+    public async Task<DateTime?> GetNextAttemptUtcAsync(string providerId, string source, CancellationToken cancellationToken)
+    {
+        await using var scope = scopes.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<CastarDbContext>();
+        var key = GetKey(providerId, source);
+        return await db.QueuedReceipts.Where(receipt => receipt.Key == key)
+            .Select(receipt => (DateTime?)receipt.NextAttemptUtc).FirstOrDefaultAsync(cancellationToken);
+    }
+
     public async Task<bool> EnqueueAsync(ReceiptRetryRequest request, DateTime? retryAfterUtc, CancellationToken cancellationToken)
     {
         await using var scope = scopes.CreateAsyncScope();
@@ -94,12 +103,20 @@ internal sealed class ReceiptImportQueue(IServiceScopeFactory scopes, SettingsMo
                 }
 
                 if (next is null)
+                {
                     await changed.WaitAsync(stoppingToken);
-                else if (next > UtcNow)
+                    continue;
+                }
+
+                // Recheck calendar time after short waits: system sleep can pause a relative timeout.
+                // The deadline stays in memory, so these checks do not read SQLite.
+                while (next.Value > UtcNow)
                 {
                     var delay = next.Value - UtcNow;
-                    if (delay > TimeSpan.Zero)
-                        await changed.WaitAsync(delay < TimeSpan.FromDays(1) ? delay : TimeSpan.FromDays(1), stoppingToken);
+                    if (delay <= TimeSpan.Zero ||
+                        await changed.WaitAsync(delay < TimeSpan.FromMinutes(1) ? delay : TimeSpan.FromMinutes(1),
+                            stoppingToken))
+                        break;
                 }
             }
         }

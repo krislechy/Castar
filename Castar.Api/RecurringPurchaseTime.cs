@@ -10,12 +10,16 @@ public static partial class RecurringPurchaseTime
     {
         zone = null;
         if (schedule.ZoneRuleId is { } ruleId)
+        {
             return RulesById.TryGetValue(ruleId, out var rule) && rule.TryResolve(out zone);
+        }
 
         if (schedule.UtcOffsetMinutes is { } offset)
         {
             if (offset is < -MaxOffsetMinutes or > MaxOffsetMinutes)
+            {
                 return false;
+            }
 
             var label = FormatOffset(offset);
             zone = TimeZoneInfo.CreateCustomTimeZone(label, TimeSpan.FromMinutes(offset), label, label);
@@ -31,11 +35,4 @@ public static partial class RecurringPurchaseTime
         var offset = TimeSpan.FromMinutes(minutes).Duration();
         return FormattableString.Invariant($"UTC{(minutes < 0 ? '-' : '+')}{(int)offset.TotalHours:00}:{offset.Minutes:00}");
     }
-}
-
-public sealed record RecurringPurchaseZoneRule(int Id, string WindowsId, string IanaId)
-{
-    public bool TryResolve([NotNullWhen(true)] out TimeZoneInfo? zone) =>
-        TimeZoneInfo.TryFindSystemTimeZoneById(IanaId, out zone) ||
-        TimeZoneInfo.TryFindSystemTimeZoneById(WindowsId, out zone);
 }

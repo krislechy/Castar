@@ -17,8 +17,8 @@ CLIENT = ("Castar-win-x64.exe", "Castar-Update-win-x64.zip")
 DESKTOP = ("Castar-Server-win-x64.zip", "Castar-Server-linux-x64.tar.gz", "Castar-Server-linux-arm64.tar.gz")
 IPHONE = ("Castar-Server-ios-arm64.tar", "Castar-Control-ios-arm64.zip")
 SERVER = DESKTOP + IPHONE
-CLIENT_DIRECTORIES = {"Castar", "Castar.Updater", "Castar.ReleaseUpdates", "Castar.Logger", "Castar.TrayNotify.Windows"}
-NON_SERVER_FILES = {"PLAN.md", "README.md", "AGENTS.md", ".github/scripts/castar_release.py", "installer/ReleaseNotes.md"}
+CLIENT_DIRECTORIES = {"Client/Castar", "Client/Castar.Updater", "Client/Castar.ReleaseUpdates", "Client/Castar.Logger", "Client/Castar.TrayNotify.Windows", "Client/installer"}
+NON_SERVER_FILES = {"PLAN.md", "README.md", "AGENTS.md", ".github/scripts/castar_release.py", "Client/installer/ReleaseNotes.md"}
 TAG = re.compile(r"v(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)")
 DIGEST = re.compile(r"sha256:[a-f0-9]{64}")
 
@@ -56,14 +56,14 @@ def referenced_directories(project):
         visited.add(current)
         for ref in ET.parse(current).iter("ProjectReference"):
             pending.append((current.parent / ref.attrib["Include"].replace("\\", "/")).resolve())
-    return {project.relative_to(root).parts[0] for project in visited}
+    return {project.parent.relative_to(root).as_posix() for project in visited}
 
 
 def server_changes(base, tag):
-    client_directories = CLIENT_DIRECTORIES - referenced_directories("Castar.Server/Castar.Server.csproj")
+    client_directories = CLIENT_DIRECTORIES - referenced_directories("Server/Castar.Server/Castar.Server.csproj")
     changes = capture("git", "diff", "--name-only", "--no-renames", "-z", base, tag).split("\0")
     return [path for path in changes if path and path not in NON_SERVER_FILES
-            and PurePosixPath(path).parts[0] not in client_directories]
+            and not any(path.startswith(directory + "/") for directory in client_directories)]
 
 
 def release(tag):
@@ -97,10 +97,10 @@ def source_assets(server_tag):
 
 
 def plan(tag, output):
-    if project_version("Castar/Castar.csproj") != tag:
+    if project_version("Client/Castar/Castar.csproj") != tag:
         raise ValueError("The release tag must match the Windows client version.")
-    server_tag = project_version("Castar.Server/Castar.Server.csproj")
-    with Path("Castar.Server.iOS/App/Info.plist").open("rb") as file:
+    server_tag = project_version("Server/Castar.Server/Castar.Server.csproj")
+    with Path("Server/Castar.Server.iOS/App/Info.plist").open("rb") as file:
         iphone_version = plistlib.load(file)["CFBundleShortVersionString"]
     if f"v{iphone_version}" != server_tag or version(server_tag) > version(tag):
         raise ValueError("Server and iPhone versions must agree and cannot exceed the client version.")
@@ -170,7 +170,7 @@ def create_draft(tag, server_tag, directory):
         raise ValueError("A reused server package does not match its original release.")
 
     # Write the extra information only for reused packages. Their internal guides keep the original tag.
-    notes = Path("installer/ReleaseNotes.md").read_text(encoding="utf-8-sig")
+    notes = Path("Client/installer/ReleaseNotes.md").read_text(encoding="utf-8-sig")
     if reuse:
         notes += f"\n\nСерверные пакеты и приложение iPhone взяты из [Castar {server_tag[1:]}](https://github.com/krislechy/Castar/releases/tag/{server_tag}).\n"
         manifest = write_manifest(directory, packages)
@@ -191,9 +191,9 @@ def create_draft(tag, server_tag, directory):
 
 
 def publish_full(tag, directory):
-    if project_version("Castar.Server/Castar.Server.csproj") != tag:
+    if project_version("Server/Castar.Server/Castar.Server.csproj") != tag:
         raise ValueError("Run this command from the tagged full-release source.")
-    run("git", "diff", "--quiet", tag, "--", "Castar.Server.iOS", "Castar.Server/Castar.Server.csproj")
+    run("git", "diff", "--quiet", tag, "--", "Server/Castar.Server.iOS", "Server/Castar.Server/Castar.Server.csproj")
     with tarfile.open(directory / IPHONE[0], "r:") as server:
         actual = server.extractfile("./version").read().decode().strip()
         plist = server.extractfile("./CastarControl.app/Info.plist").read()
@@ -204,8 +204,8 @@ def publish_full(tag, directory):
     info = plistlib.loads(plist)
     if f"v{actual}" != tag or info["CFBundleShortVersionString"] != actual:
         raise ValueError("The iPhone package does not match the full release version.")
-    expected_plist = subprocess.check_output(("git", "show", f"{tag}:Castar.Server.iOS/App/Info.plist"))
-    expected_guide = subprocess.check_output(("git", "show", f"{tag}:Castar.Server.iOS/DEPLOYMENT.md"))
+    expected_plist = subprocess.check_output(("git", "show", f"{tag}:Server/Castar.Server.iOS/App/Info.plist"))
+    expected_guide = subprocess.check_output(("git", "show", f"{tag}:Server/Castar.Server.iOS/DEPLOYMENT.md"))
     if (plist.replace(b"\r\n", b"\n") != expected_plist or guide.replace(b"\r\n", b"\n") != expected_guide
             or b"/releases/tag/" + tag.encode() not in guide):
         raise ValueError("The iPhone app metadata or guide does not match the tagged release.")

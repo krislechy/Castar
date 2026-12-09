@@ -4,6 +4,11 @@ namespace Castar.Extensions
 {
     public static class StringExt
     {
+        public static string? TrimToNull(this string? value)
+        {
+            return string.IsNullOrWhiteSpace(value) ? null : value.Trim();
+        }
+
         public static decimal? ToDecimal(this string value)
         {
             value = value.Replace(",", ".");

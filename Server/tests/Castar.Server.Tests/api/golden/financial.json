@@ -1,0 +1,132 @@
+{
+  "incomes": [
+    [
+      "1235.67",
+      "RSD",
+      "2026-10-24 22:30:00",
+      "2026-10-25",
+      3,
+      2
+    ]
+  ],
+  "purchases": [
+    [
+      "QA purchase",
+      "2026-10-25 01:30:00",
+      "2026-10-25",
+      "2026-10-25",
+      2
+    ]
+  ],
+  "items": [
+    [
+      "Fraction",
+      2.5,
+      "20.0",
+      "50.0",
+      "RSD",
+      2
+    ],
+    [
+      "Refund",
+      -1.0,
+      "3.21",
+      "-3.21",
+      "RSD",
+      2
+    ]
+  ],
+  "rates": [
+    [
+      "EUR",
+      "RSD",
+      "2026-10-23",
+      "2026-10-23",
+      "117.125"
+    ]
+  ],
+  "migrations": [
+    [
+      "20261115161751_InitialSqlite",
+      "11.0.0"
+    ],
+    [
+      "20261115223016_OriginalCurrencyAndReceiptDate",
+      "11.0.0"
+    ],
+    [
+      "20261115233034_PurchaseEditingMetadata",
+      "11.0.0"
+    ],
+    [
+      "20261116001454_UserTelegramNotificationPreference",
+      "11.0.0"
+    ],
+    [
+      "20261116085106_HistoricalExchangeRateCache",
+      "11.0.0"
+    ],
+    [
+      "20261116152525_PurchaseTelegramOrigin",
+      "11.0.0"
+    ],
+    [
+      "20261116153242_BudgetRateDate",
+      "11.0.0"
+    ],
+    [
+      "20261116174449_RemoveItemCategoryAndIndexBudgetDates",
+      "11.0.0"
+    ],
+    [
+      "20261116174952_PersistReceiptRetryQueue",
+      "11.0.0"
+    ],
+    [
+      "20261121143331_BudgetCategories",
+      "11.0.0"
+    ],
+    [
+      "20261121151330_ItemCategoryClassification",
+      "11.0.0"
+    ],
+    [
+      "20261121163121_IncomeClassificationAndCategoryIcons",
+      "11.0.0"
+    ],
+    [
+      "20261121173927_BudgetCategoryTags",
+      "11.0.0"
+    ],
+    [
+      "20261121180251_DefaultBudgetCategories",
+      "11.0.0"
+    ],
+    [
+      "20261122145838_RecurringPurchases",
+      "11.0.0"
+    ],
+    [
+      "20261122153253_RecurringPurchaseRetries",
+      "11.0.0"
+    ],
+    [
+      "20261122185645_ItemCurrencies",
+      "11.0.0"
+    ],
+    [
+      "20261122191042_MovePurchaseAmountsToItems",
+      "11.0.0"
+    ],
+    [
+      "20261122192025_RemoveLegacyPurchaseCategory",
+      "11.0.0"
+    ]
+  ],
+  "integrity": [
+    [
+      "ok"
+    ]
+  ],
+  "foreign_keys": []
+}

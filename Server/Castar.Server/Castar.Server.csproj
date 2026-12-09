@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net11.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <Version>0.11.28</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="TimeZoneConverter" />
+    <None Include="..\Castar.Server.iOS\notices\TimeZoneConverter-LICENSE.txt"
+          Link="notices\TimeZoneConverter-LICENSE.txt" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\Castar.Api\Castar.Api.csproj" />
+    <ProjectReference Include="..\Castar.Backend\Castar.Backend.csproj" />
+    <ProjectReference Include="..\Castar.Services.Receipts.Nalog\Castar.Services.Receipts.Nalog.csproj" />
+    <ProjectReference Include="..\Castar.Services.TelegramBot\Castar.Services.TelegramBot.csproj" />
+  </ItemGroup>
+</Project>

@@ -35,15 +35,15 @@ jobs:
       - name: Publish the Windows client and update package
         shell: pwsh
         run: |
-          $version = dotnet msbuild Castar/Castar.csproj -getProperty:Version
+          $version = dotnet msbuild Client/Castar/Castar.csproj -getProperty:Version
           if ($LASTEXITCODE -ne 0 -or $version -notmatch '^\d+\.\d+\.\d+$' -or $env:GITHUB_REF_NAME -ne "v$version") {
             throw "The tag must match Castar.csproj Version."
           }
           "CASTAR_VERSION=$version" >> $env:GITHUB_ENV
           $publishPath = Join-Path $env:RUNNER_TEMP 'castar-publish'
-          dotnet publish Castar/Castar.csproj -c Release -r win-x64 --self-contained false -o $publishPath
+          dotnet publish Client/Castar/Castar.csproj -c Release -r win-x64 --self-contained false -o $publishPath
           if ($LASTEXITCODE -ne 0) { throw "Castar client publish failed." }
-          dotnet publish Castar.Updater/Castar.Updater.csproj -c Release -r win-x64 --self-contained false -o $publishPath
+          dotnet publish Client/Castar.Updater/Castar.Updater.csproj -c Release -r win-x64 --self-contained false -o $publishPath
           if ($LASTEXITCODE -ne 0) { throw "Castar update helper publish failed." }
 
           $clientConfig = Get-Content -LiteralPath (Join-Path $publishPath 'Castar.runtimeconfig.json') -Raw | ConvertFrom-Json
@@ -78,7 +78,7 @@ jobs:
           }
           $setup = Start-Process -FilePath $compilerSetup -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /DIR=`"$compilerPath`"" -WindowStyle Hidden -Wait -PassThru
           if ($setup.ExitCode -ne 0) { throw "Inno Setup installation failed." }
-          & (Join-Path $compilerPath 'ISCC.exe') "/DCastarVersion=$env:CASTAR_VERSION" "/DPublishDir=$publishPath" "/O$env:RUNNER_TEMP" installer/Castar.iss
+          & (Join-Path $compilerPath 'ISCC.exe') "/DCastarVersion=$env:CASTAR_VERSION" "/DPublishDir=$publishPath" "/O$env:RUNNER_TEMP" Client/installer/Castar.iss
           if ($LASTEXITCODE -ne 0) { throw "Installer compilation failed." }
           if (!(Test-Path (Join-Path $env:RUNNER_TEMP 'Castar-win-x64.exe'))) {
             throw "The installer file is missing."
@@ -121,15 +121,15 @@ jobs:
           CASTAR_RID: ${{ matrix.rid }}
           CASTAR_ARCHIVE: ${{ matrix.archive }}
         run: |
-          $version = dotnet msbuild Castar.Server/Castar.Server.csproj -getProperty:Version
+          $version = dotnet msbuild Server/Castar.Server/Castar.Server.csproj -getProperty:Version
           if ($LASTEXITCODE -ne 0 -or $version -notmatch '^\d+\.\d+\.\d+$' -or $env:GITHUB_REF_NAME -cne "v$version") {
             throw "The tag must match Castar.Server.csproj Version."
           }
           $publishPath = Join-Path $env:RUNNER_TEMP 'castar-server-publish'
           $archivePath = Join-Path $env:RUNNER_TEMP $env:CASTAR_ARCHIVE
-          dotnet publish Castar.Server/Castar.Server.csproj -c Release -r $env:CASTAR_RID --self-contained -o $publishPath
+          dotnet publish Server/Castar.Server/Castar.Server.csproj -c Release -r $env:CASTAR_RID --self-contained -o $publishPath
           if ($LASTEXITCODE -ne 0) { throw "Castar Server publish failed." }
-          Copy-Item -LiteralPath Castar.Server/DEPLOYMENT.md -Destination $publishPath
+          Copy-Item -LiteralPath Server/Castar.Server/DEPLOYMENT.md -Destination $publishPath
           if ($IsWindows) {
             [IO.Compression.ZipFile]::CreateFromDirectory($publishPath, $archivePath)
           } else {

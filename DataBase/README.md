@@ -17,7 +17,7 @@ powershell.exe -NoProfile -File .\DataBase\Export-LegacyArchive.ps1 -ArchivePath
 Перед импортом запустите команду без `--apply`. Она переносит данные во временную копию SQLite, проверяет целостность и выводит отчёт. Укажите выбранную в клиенте валюту через `--target`, например `RSD`. Без этого параметра в отчёте и в SQLite остаются исходные суммы в RUB, а курсы подгружаются при выборе валюты отображения.
 
 ```powershell
-.\Castar.Server.exe --import-legacy "$env:TEMP\castar-legacy.json" "C:\Castar\data\castar.sqlite" --target RSD
+.\Castar.Server.exe --import-legacy "$env:TEMP\castar-legacy.json" "C:\Client\Castar\data\castar.sqlite" --target RSD
 ```
 
 Сверьте отчёт и остановите сервер перед применением. Повторите команду с `--apply`, чтобы создать резервную копию рядом с целевой SQLite и записать импорт в транзакции. Запустите сервер после завершения. Для Linux используйте `Castar.Server`, для iPhone — `/var/jb/usr/libexec/castar/castar-host` от пользователя службы с доступом к файлам. Путь к сохранённой копии выводится перед применением.
@@ -29,8 +29,8 @@ powershell.exe -NoProfile -File .\DataBase\Export-LegacyArchive.ps1 -ArchivePath
 Разместите MDF и соответствующий LDF (например, `origin_data_base.mdf` и `origin_data_base_log.ldf`) в одном каталоге. Экспорт работает с их временными копиями и проверяет отпечатки файлов перед открытием в отдельном экземпляре LocalDB.
 
 ```powershell
-powershell.exe -NoProfile -File .\DataBase\Export-LegacyArchive.ps1 -MdfPath "C:\tmp\Castar\DataBase\origin_data_base.mdf" -OutputPath "$env:TEMP\castar-legacy-fresh.json"
-.\Castar.Server.exe --import-legacy "$env:TEMP\castar-legacy-fresh.json" "C:\Castar\data\castar.sqlite" --target RSD --replace-before-2026
+powershell.exe -NoProfile -File .\DataBase\Export-LegacyArchive.ps1 -MdfPath "C:\tmp\Client\Castar\DataBase\origin_data_base.mdf" -OutputPath "$env:TEMP\castar-legacy-fresh.json"
+.\Castar.Server.exe --import-legacy "$env:TEMP\castar-legacy-fresh.json" "C:\Client\Castar\data\castar.sqlite" --target RSD --replace-before-2026
 ```
 
 Сверьте предварительный отчёт на копии базы. Пара файлов из декабря 2022 года даёт 236 доходов, 4 792 покупки и 11 981 товар.

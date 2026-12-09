@@ -1,0 +1,182 @@
+[
+  [
+    "index",
+    "IX_BudgetCategories_Kind_NormalizedName",
+    "BudgetCategories",
+    "CREATE UNIQUE INDEX \"IX_BudgetCategories_Kind_NormalizedName\" ON \"BudgetCategories\" (\"Kind\", \"NormalizedName\")"
+  ],
+  [
+    "index",
+    "IX_IncomeCategoryHistory_CategoryId",
+    "IncomeCategoryHistory",
+    "CREATE INDEX \"IX_IncomeCategoryHistory_CategoryId\" ON \"IncomeCategoryHistory\" (\"CategoryId\")"
+  ],
+  [
+    "index",
+    "IX_Incomes_AddedOn",
+    "Incomes",
+    "CREATE INDEX \"IX_Incomes_AddedOn\" ON \"Incomes\" (\"AddedOn\")"
+  ],
+  [
+    "index",
+    "IX_Incomes_CategoryId",
+    "Incomes",
+    "CREATE INDEX \"IX_Incomes_CategoryId\" ON \"Incomes\" (\"CategoryId\")"
+  ],
+  [
+    "index",
+    "IX_Incomes_CategoryState_CreatedOn_Id",
+    "Incomes",
+    "CREATE INDEX \"IX_Incomes_CategoryState_CreatedOn_Id\" ON \"Incomes\" (\"CategoryState\", \"CreatedOn\", \"Id\") WHERE [CategoryState] = 1"
+  ],
+  [
+    "index",
+    "IX_Incomes_UserId_MessageId",
+    "Incomes",
+    "CREATE INDEX \"IX_Incomes_UserId_MessageId\" ON \"Incomes\" (\"UserId\", \"MessageId\")"
+  ],
+  [
+    "index",
+    "IX_ItemCategoryHistory_BudgetCategoryId",
+    "ItemCategoryHistory",
+    "CREATE INDEX \"IX_ItemCategoryHistory_BudgetCategoryId\" ON \"ItemCategoryHistory\" (\"BudgetCategoryId\")"
+  ],
+  [
+    "index",
+    "IX_Items_BudgetCategoryId",
+    "Items",
+    "CREATE INDEX \"IX_Items_BudgetCategoryId\" ON \"Items\" (\"BudgetCategoryId\")"
+  ],
+  [
+    "index",
+    "IX_Items_CategoryState_CreatedOn_Id",
+    "Items",
+    "CREATE INDEX \"IX_Items_CategoryState_CreatedOn_Id\" ON \"Items\" (\"CategoryState\", \"CreatedOn\", \"Id\") WHERE [CategoryState] = 1"
+  ],
+  [
+    "index",
+    "IX_Items_PurchaseId",
+    "Items",
+    "CREATE INDEX \"IX_Items_PurchaseId\" ON \"Items\" (\"PurchaseId\")"
+  ],
+  [
+    "index",
+    "IX_Purchases_AddedOn",
+    "Purchases",
+    "CREATE INDEX \"IX_Purchases_AddedOn\" ON \"Purchases\" (\"AddedOn\")"
+  ],
+  [
+    "index",
+    "IX_Purchases_TelegramOriginUserId_MessageId",
+    "Purchases",
+    "CREATE INDEX \"IX_Purchases_TelegramOriginUserId_MessageId\" ON \"Purchases\" (\"TelegramOriginUserId\", \"MessageId\")"
+  ],
+  [
+    "index",
+    "IX_Purchases_UserId",
+    "Purchases",
+    "CREATE INDEX \"IX_Purchases_UserId\" ON \"Purchases\" (\"UserId\")"
+  ],
+  [
+    "index",
+    "IX_QueuedReceipts_NextAttemptUtc",
+    "QueuedReceipts",
+    "CREATE INDEX \"IX_QueuedReceipts_NextAttemptUtc\" ON \"QueuedReceipts\" (\"NextAttemptUtc\")"
+  ],
+  [
+    "index",
+    "IX_RecurringPurchases_IsPaused_NextRunUtc_Id",
+    "RecurringPurchases",
+    "CREATE INDEX \"IX_RecurringPurchases_IsPaused_NextRunUtc_Id\" ON \"RecurringPurchases\" (\"IsPaused\", \"NextRunUtc\", \"Id\")"
+  ],
+  [
+    "index",
+    "IX_RecurringPurchases_UserId",
+    "RecurringPurchases",
+    "CREATE INDEX \"IX_RecurringPurchases_UserId\" ON \"RecurringPurchases\" (\"UserId\")"
+  ],
+  [
+    "index",
+    "UX_Purchases_ReceiptKey",
+    "Purchases",
+    "CREATE UNIQUE INDEX \"UX_Purchases_ReceiptKey\" ON \"Purchases\" (\"ReceiptKey\") WHERE [ReceiptKey] IS NOT NULL"
+  ],
+  [
+    "table",
+    "BudgetCategories",
+    "BudgetCategories",
+    "CREATE TABLE \"BudgetCategories\" (\r\n    \"Id\" TEXT NOT NULL CONSTRAINT \"PK_BudgetCategories\" PRIMARY KEY,\r\n    \"Kind\" TEXT NOT NULL,\r\n    \"Name\" TEXT NOT NULL,\r\n    \"NormalizedName\" TEXT NOT NULL,\r\n    \"CreatedOn\" TEXT NOT NULL,\r\n    \"ModifiedOn\" TEXT NULL\r\n, \"IconKey\" TEXT NULL, \"Tags\" TEXT NOT NULL DEFAULT ('[]'))"
+  ],
+  [
+    "table",
+    "ExchangeRates",
+    "ExchangeRates",
+    "CREATE TABLE \"ExchangeRates\" (\r\n    \"Source\" TEXT NOT NULL,\r\n    \"Target\" TEXT NOT NULL,\r\n    \"Date\" TEXT NOT NULL,\r\n    \"QuotedOn\" TEXT NOT NULL,\r\n    \"Rate\" TEXT NOT NULL,\r\n    \"RetrievedUtc\" TEXT NOT NULL,\r\n    CONSTRAINT \"PK_ExchangeRates\" PRIMARY KEY (\"Target\", \"Source\", \"Date\")\r\n)"
+  ],
+  [
+    "table",
+    "IncomeCategoryHistory",
+    "IncomeCategoryHistory",
+    "CREATE TABLE \"IncomeCategoryHistory\" (\r\n    \"Key\" TEXT NOT NULL CONSTRAINT \"PK_IncomeCategoryHistory\" PRIMARY KEY,\r\n    \"CategoryId\" TEXT NULL,\r\n    CONSTRAINT \"FK_IncomeCategoryHistory_BudgetCategories_CategoryId\" FOREIGN KEY (\"CategoryId\") REFERENCES \"BudgetCategories\" (\"Id\") ON DELETE RESTRICT\r\n)"
+  ],
+  [
+    "table",
+    "Incomes",
+    "Incomes",
+    "CREATE TABLE \"Incomes\" (\r\n    \"Id\" TEXT NOT NULL CONSTRAINT \"PK_Incomes\" PRIMARY KEY,\r\n    \"UserId\" TEXT NOT NULL,\r\n    \"Sum\" TEXT NOT NULL,\r\n    \"Source\" TEXT NOT NULL,\r\n    \"AddedOn\" TEXT NOT NULL,\r\n    \"LineNumber\" INTEGER NULL,\r\n    \"MessageId\" INTEGER NULL,\r\n    \"CreatedOn\" TEXT NOT NULL,\r\n    \"ModifiedOn\" TEXT NULL, \"Currency\" TEXT NULL, \"RateDate\" TEXT NULL, \"CategoryId\" TEXT\r\n    CONSTRAINT \"FK_Incomes_BudgetCategories_CategoryId\" REFERENCES \"BudgetCategories\" (\"Id\") ON DELETE RESTRICT, \"CategoryRevision\" INTEGER NOT NULL DEFAULT 0, \"CategoryState\" INTEGER NOT NULL DEFAULT 0,\r\n    CONSTRAINT \"FK_Incomes_Users\" FOREIGN KEY (\"UserId\") REFERENCES \"Users\" (\"Id\")\r\n)"
+  ],
+  [
+    "table",
+    "ItemCategoryHistory",
+    "ItemCategoryHistory",
+    "CREATE TABLE \"ItemCategoryHistory\" (\r\n    \"Key\" TEXT NOT NULL CONSTRAINT \"PK_ItemCategoryHistory\" PRIMARY KEY,\r\n    \"BudgetCategoryId\" TEXT NULL,\r\n    CONSTRAINT \"FK_ItemCategoryHistory_BudgetCategories_BudgetCategoryId\" FOREIGN KEY (\"BudgetCategoryId\") REFERENCES \"BudgetCategories\" (\"Id\") ON DELETE RESTRICT\r\n)"
+  ],
+  [
+    "table",
+    "Items",
+    "Items",
+    "CREATE TABLE \"Items\" (\r\n    \"Id\" TEXT NOT NULL CONSTRAINT \"PK_Items\" PRIMARY KEY,\r\n    \"CreatedOn\" TEXT NOT NULL,\r\n    \"LineNumber\" INTEGER NULL,\r\n    \"ModifiedOn\" TEXT NULL,\r\n    \"Name\" TEXT NOT NULL,\r\n    \"Price\" TEXT NOT NULL,\r\n    \"PurchaseId\" TEXT NOT NULL,\r\n    \"Quantity\" REAL NOT NULL,\r\n    \"Sum\" TEXT NOT NULL, \"BudgetCategoryId\" TEXT\r\n    CONSTRAINT \"FK_Items_BudgetCategories_BudgetCategoryId\" REFERENCES \"BudgetCategories\" (\"Id\") ON DELETE RESTRICT, \"CategoryState\" INTEGER NOT NULL DEFAULT 0, \"Currency\" TEXT NULL,\r\n    CONSTRAINT \"FK_Items_Purchases\" FOREIGN KEY (\"PurchaseId\") REFERENCES \"Purchases\" (\"Id\") ON DELETE CASCADE\r\n)"
+  ],
+  [
+    "table",
+    "PurchaseAdjustments",
+    "PurchaseAdjustments",
+    "CREATE TABLE \"PurchaseAdjustments\" (\r\n    \"PurchaseId\" TEXT NOT NULL CONSTRAINT \"PK_PurchaseAdjustments\" PRIMARY KEY,\r\n    \"Currency\" TEXT NULL,\r\n    \"Amount\" TEXT NOT NULL,\r\n    CONSTRAINT \"FK_PurchaseAdjustments_Purchases_PurchaseId\" FOREIGN KEY (\"PurchaseId\") REFERENCES \"Purchases\" (\"Id\") ON DELETE CASCADE\r\n)"
+  ],
+  [
+    "table",
+    "Purchases",
+    "Purchases",
+    "CREATE TABLE \"Purchases\" (\r\n    \"Id\" TEXT NOT NULL CONSTRAINT \"PK_Purchases\" PRIMARY KEY,\r\n    \"UserId\" TEXT NOT NULL,\r\n    \"Name\" TEXT NOT NULL,\r\n    \"RetailPlace\" TEXT NULL,\r\n    \"RetailPlaceAddress\" TEXT NULL,\r\n    \"RawData\" BLOB NULL,\r\n    \"AddedOn\" TEXT NOT NULL,\r\n    \"ReceiptKey\" BLOB NULL,\r\n    \"MessageId\" INTEGER NULL,\r\n    \"CreatedOn\" TEXT NOT NULL,\r\n    \"ModifiedOn\" TEXT NULL, \"ReceiptDate\" TEXT NULL, \"OriginalReceiptSnapshot\" TEXT NULL, \"ReceiptSource\" TEXT NULL, \"Revision\" INTEGER NOT NULL DEFAULT 0, \"TelegramOriginUserId\" TEXT NULL, \"RateDate\" TEXT NULL,\r\n    CONSTRAINT \"FK_Purchases_Users\" FOREIGN KEY (\"UserId\") REFERENCES \"Users\" (\"Id\")\r\n)"
+  ],
+  [
+    "table",
+    "QueuedReceipts",
+    "QueuedReceipts",
+    "CREATE TABLE \"QueuedReceipts\" (\r\n    \"Key\" TEXT NOT NULL CONSTRAINT \"PK_QueuedReceipts\" PRIMARY KEY,\r\n    \"ProviderId\" TEXT NOT NULL,\r\n    \"Source\" TEXT NOT NULL,\r\n    \"UserId\" TEXT NOT NULL,\r\n    \"TelegramUserId\" INTEGER NOT NULL,\r\n    \"ChatId\" INTEGER NOT NULL,\r\n    \"MessageId\" INTEGER NOT NULL,\r\n    \"AcknowledgementMessageId\" INTEGER NULL,\r\n    \"LastAttemptUtc\" TEXT NOT NULL,\r\n    \"NextAttemptUtc\" TEXT NOT NULL,\r\n    \"RetryAfterUtc\" TEXT NULL,\r\n    \"ScheduledRetryMinutes\" INTEGER NOT NULL,\r\n    \"Result\" TEXT NULL\r\n)"
+  ],
+  [
+    "table",
+    "RecurringPurchases",
+    "RecurringPurchases",
+    "CREATE TABLE \"RecurringPurchases\" (\r\n    \"Id\" TEXT NOT NULL CONSTRAINT \"PK_RecurringPurchases\" PRIMARY KEY,\r\n    \"UserId\" TEXT NOT NULL,\r\n    \"ScheduleJson\" TEXT NOT NULL,\r\n    \"IsPaused\" INTEGER NOT NULL,\r\n    \"LastRunUtc\" TEXT NULL,\r\n    \"NextRunUtc\" TEXT NULL,\r\n    \"NextOccurrence\" INTEGER NOT NULL,\r\n    \"Revision\" INTEGER NOT NULL, \"RetryAfterUtc\" TEXT NULL, \"RetryCount\" INTEGER NOT NULL DEFAULT 0,\r\n    CONSTRAINT \"FK_RecurringPurchases_Users_UserId\" FOREIGN KEY (\"UserId\") REFERENCES \"Users\" (\"Id\") ON DELETE CASCADE\r\n)"
+  ],
+  [
+    "table",
+    "Users",
+    "Users",
+    "CREATE TABLE \"Users\" (\r\n    \"Id\" TEXT NOT NULL CONSTRAINT \"PK_Users\" PRIMARY KEY,\r\n    \"TelegramId\" INTEGER NOT NULL,\r\n    \"Name\" TEXT NOT NULL,\r\n    \"Sex\" INTEGER NOT NULL,\r\n    \"Color\" BLOB NOT NULL,\r\n    \"Image\" BLOB NULL,\r\n    \"CreatedOn\" TEXT NOT NULL,\r\n    \"ModifiedOn\" TEXT NULL\r\n, \"TelegramNotificationsEnabled\" INTEGER NOT NULL DEFAULT 1)"
+  ],
+  [
+    "table",
+    "__EFMigrationsHistory",
+    "__EFMigrationsHistory",
+    "CREATE TABLE \"__EFMigrationsHistory\" (\r\n    \"MigrationId\" TEXT NOT NULL CONSTRAINT \"PK___EFMigrationsHistory\" PRIMARY KEY,\r\n    \"ProductVersion\" TEXT NOT NULL\r\n)"
+  ],
+  [
+    "table",
+    "__EFMigrationsLock",
+    "__EFMigrationsLock",
+    "CREATE TABLE \"__EFMigrationsLock\" (\r\n    \"Id\" INTEGER NOT NULL CONSTRAINT \"PK___EFMigrationsLock\" PRIMARY KEY,\r\n    \"Timestamp\" TEXT NOT NULL\r\n)"
+  ]
+]

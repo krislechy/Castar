@@ -1,12 +1,18 @@
 # Castar
 
+## Структура исходников
+
+- `Client/` — Windows-клиент, обновлятор, клиентские библиотеки и установщик.
+- `Server/` — сервер, Backend, Telegram, провайдеры чеков, iPhone-хост и серверные тесты.
+- В корне — общие `Castar.Models`, `Castar.Api`, `Castar.Extensions`, `Castar.Security.Cryptography`, solution и общие настройки сборки.
+
 Castar учитывает доходы и покупки. Windows-клиент показывает данные за выбранный период и отправляет изменения по HTTP API. Castar Server хранит базу, обрабатывает сообщения Telegram и загружает позиции фискальных чеков по QR-коду.
 
 Размещение кода и правила разработки описаны в [архитектуре Castar](docs/architecture/castar.md).
 
 ## Установка и обновление
 
-1. Скачайте архив Castar Server для Windows x64, Linux x64 или Linux ARM64 из [последнего выпуска](https://github.com/krislechy/Castar/releases/latest) и запустите сервер по [инструкции](Castar.Server/DEPLOYMENT.md).
+1. Скачайте архив Castar Server для Windows x64, Linux x64 или Linux ARM64 из [последнего выпуска](https://github.com/krislechy/Castar/releases/latest) и запустите сервер по [инструкции](Server/Castar.Server/DEPLOYMENT.md).
 2. Установите [Microsoft .NET Desktop Runtime 11 для Windows x64](https://dotnet.microsoft.com/en-us/download/dotnet/11.0#runtime-desktop-11.0.0). Для первой установки клиента запустите `Castar-win-x64.exe`. Затем открывайте приложение через ярлык или `Castar.exe`.
 3. В клиенте откройте **Настройки → Подключение к Castar Server**. Укажите адрес и ключ API сервера, затем нажмите **Проверить и сохранить**. Для сервера на этой же машине используется `http://127.0.0.1:5080`, для удалённого — HTTPS.
 
@@ -18,7 +24,7 @@ Castar учитывает доходы и покупки. Windows-клиент �
 .\Castar.Updater.exe "$env:LOCALAPPDATA\Programs\Castar" (Get-Location).Path
 ```
 
-Клиент хранит общие настройки в `%LOCALAPPDATA%\Castar\Castar.Client.xml`. Если этого файла ещё нет, клиент переносит параметры автозапуска и сворачивания в трей из настроек `v0.1.0` и сразу сохраняет их в новом формате. Параметры базы и Telegram задаются в конфигурации сервера.
+Клиент хранит общие настройки в `%LOCALAPPDATA%\Client\Castar\Castar.Client.xml`. Если этого файла ещё нет, клиент переносит параметры автозапуска и сворачивания в трей из настроек `v0.1.0` и сразу сохраняет их в новом формате. Параметры базы и Telegram задаются в конфигурации сервера.
 
 ## Установка на iPhone
 
@@ -42,14 +48,14 @@ Castar учитывает доходы и покупки. Windows-клиент �
 
    Если `ldid` находится вне PATH, передайте его путь установщику, например `sudo /var/jb/usr/bin/env LDID=/absolute/path/to/ldid /var/jb/usr/bin/bash "$work/install.sh"`.
 
-4. Настройте [сертификат на IP iPhone](Castar.Server.iOS/DEPLOYMENT.md#сертификат-https) и добавьте его в доверенные сертификаты Windows.
+4. Настройте [сертификат на IP iPhone](Server/Castar.Server.iOS/DEPLOYMENT.md#сертификат-https) и добавьте его в доверенные сертификаты Windows.
 5. Откройте **Ключи API** в Castar на iPhone. Скопируйте показанный HTTPS-адрес и действующий ключ или выпустите отдельный ключ. Введите их в настройках Windows-клиента.
 
 Отдельный ZIP приложения в [GitHub Releases](https://github.com/krislechy/Castar/releases) содержит `CastarControl.app` и файл для подписи `ldid`. Для первой установки используйте полный архив, который регистрирует приложение и запускает службы.
 
 ## Хранилище
 
-Новый сервер создаёт SQLite в `data/castar.sqlite`. Путь меняется через `Database__SqlitePath`. Для существующего SQLite из выпуска 0.1.0 остановите прежний Castar и укажите серверу путь к копии старого файла. При прежней настройке по умолчанию он находится в `%LOCALAPPDATA%\Castar\castar.sqlite`.
+Новый сервер создаёт SQLite в `data/castar.sqlite`. Путь меняется через `Database__SqlitePath`. Для существующего SQLite из выпуска 0.1.0 остановите прежний Castar и укажите серверу путь к копии старого файла. При прежней настройке по умолчанию он находится в `%LOCALAPPDATA%\Client\Castar\castar.sqlite`.
 
 Castar Server использует SQLite. Если данные уже перенесены в SQLite, достаточно указать путь к этому файлу в `Database__SqlitePath`. История старых резервных копий описана в [документации БД](DataBase/README.md).
 

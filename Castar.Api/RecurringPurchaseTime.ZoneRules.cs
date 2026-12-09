@@ -4,7 +4,10 @@ public static partial class RecurringPurchaseTime
 {
     // IDs are persisted and exchanged by clients. Keep assigned IDs stable when adding mappings.
     // Windows-to-IANA mappings from TimeZoneConverter 8.0.1 (CLDR).
-    public static IReadOnlyList<RecurringPurchaseZoneRule> ZoneRules { get; } = Array.AsReadOnly<RecurringPurchaseZoneRule>(
+    public static IReadOnlyList<RecurringPurchaseZoneRule> ZoneRules
+    {
+        get;
+    } = Array.AsReadOnly<RecurringPurchaseZoneRule>(
     [
         new(1, "AUS Central Standard Time", "Australia/Darwin"),
         new(2, "AUS Eastern Standard Time", "Australia/Sydney"),

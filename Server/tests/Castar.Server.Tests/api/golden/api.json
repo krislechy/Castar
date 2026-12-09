@@ -1,0 +1,1384 @@
+[
+  {
+    "method": "GET",
+    "path": "/api/users",
+    "status": 401,
+    "body": null,
+    "headers": {}
+  },
+  {
+    "method": "POST",
+    "path": "/api/backup",
+    "status": 401,
+    "body": null,
+    "headers": {}
+  },
+  {
+    "method": "GET",
+    "path": "/api/categories",
+    "status": 200,
+    "body": [
+      {
+        "id": "guid-1",
+        "kind": "income",
+        "name": "Арендный доход",
+        "iconKey": "building-2",
+        "tags": [
+          "Недвижимость",
+          "другое имущество"
+        ]
+      },
+      {
+        "id": "guid-2",
+        "kind": "income",
+        "name": "Возвраты",
+        "iconKey": "rotate-ccw",
+        "tags": [
+          "Возвраты покупок",
+          "компенсации",
+          "кешбэк"
+        ]
+      },
+      {
+        "id": "guid-3",
+        "kind": "income",
+        "name": "Государственные выплаты",
+        "iconKey": "landmark",
+        "tags": [
+          "Пособия",
+          "субсидии",
+          "налоговые возвраты"
+        ]
+      },
+      {
+        "id": "guid-4",
+        "kind": "income",
+        "name": "Зарплата",
+        "iconKey": "briefcase-business",
+        "tags": [
+          "Основная зарплата",
+          "премии",
+          "бонусы"
+        ]
+      },
+      {
+        "id": "guid-5",
+        "kind": "income",
+        "name": "Инвестиции",
+        "iconKey": "chart-no-axes-combined",
+        "tags": [
+          "Дивиденды",
+          "проценты",
+          "прибыль от продажи активов"
+        ]
+      },
+      {
+        "id": "guid-6",
+        "kind": "income",
+        "name": "Подарки",
+        "iconKey": "gift",
+        "tags": [
+          "Денежные подарки",
+          "помощь"
+        ]
+      },
+      {
+        "id": "guid-7",
+        "kind": "income",
+        "name": "Подработка",
+        "iconKey": "laptop",
+        "tags": [
+          "Фриланс",
+          "консультации",
+          "разовые проекты"
+        ]
+      },
+      {
+        "id": "guid-8",
+        "kind": "income",
+        "name": "Продажи",
+        "iconKey": "store",
+        "tags": [
+          "Продажа личных вещей",
+          "товаров"
+        ]
+      },
+      {
+        "id": "guid-9",
+        "kind": "income",
+        "name": "Прочие доходы",
+        "iconKey": "ellipsis",
+        "tags": [
+          "Неопределённые поступления"
+        ]
+      },
+      {
+        "id": "guid-10",
+        "kind": "purchase",
+        "name": "Жильё",
+        "iconKey": "house",
+        "tags": [
+          "Аренда",
+          "коммунальные услуги",
+          "ремонт",
+          "мебель"
+        ]
+      },
+      {
+        "id": "guid-11",
+        "kind": "purchase",
+        "name": "Здоровье",
+        "iconKey": "heart-pulse",
+        "tags": [
+          "Аптеки",
+          "врачи",
+          "стоматология",
+          "анализы"
+        ]
+      },
+      {
+        "id": "guid-12",
+        "kind": "purchase",
+        "name": "Кафе и рестораны",
+        "iconKey": "utensils",
+        "tags": [
+          "Рестораны",
+          "кафе",
+          "фастфуд",
+          "доставка еды"
+        ]
+      },
+      {
+        "id": "guid-13",
+        "kind": "purchase",
+        "name": "Личный уход",
+        "iconKey": "scissors",
+        "tags": [
+          "Парикмахерская",
+          "косметика",
+          "гигиена"
+        ]
+      },
+      {
+        "id": "guid-14",
+        "kind": "purchase",
+        "name": "Налоги и сборы",
+        "iconKey": "landmark",
+        "tags": [
+          "Налоги",
+          "госпошлины",
+          "штрафы"
+        ]
+      },
+      {
+        "id": "guid-15",
+        "kind": "purchase",
+        "name": "Образование",
+        "iconKey": "graduation-cap",
+        "tags": [
+          "Курсы",
+          "книги",
+          "обучение"
+        ]
+      },
+      {
+        "id": "guid-16",
+        "kind": "purchase",
+        "name": "Одежда и обувь",
+        "iconKey": "shirt",
+        "tags": [
+          "Одежда",
+          "обувь",
+          "аксессуары"
+        ]
+      },
+      {
+        "id": "guid-17",
+        "kind": "purchase",
+        "name": "Питомцы",
+        "iconKey": "paw-print",
+        "tags": [
+          "Корм",
+          "ветеринар",
+          "аксессуары"
+        ]
+      },
+      {
+        "id": "guid-18",
+        "kind": "purchase",
+        "name": "Подарки и помощь",
+        "iconKey": "gift",
+        "tags": [
+          "Подарки",
+          "благотворительность",
+          "поддержка близких"
+        ]
+      },
+      {
+        "id": "guid-19",
+        "kind": "purchase",
+        "name": "Подписки",
+        "iconKey": "repeat",
+        "tags": [
+          "Программы",
+          "облачные сервисы",
+          "стриминг"
+        ]
+      },
+      {
+        "id": "guid-20",
+        "kind": "purchase",
+        "name": "Покупки",
+        "iconKey": "shopping-bag",
+        "tags": [
+          "Товары для дома",
+          "подарки",
+          "прочие товары"
+        ]
+      },
+      {
+        "id": "guid-21",
+        "kind": "purchase",
+        "name": "Продукты",
+        "iconKey": "shopping-cart",
+        "tags": [
+          "Супермаркеты",
+          "рынки",
+          "доставка продуктов"
+        ]
+      },
+      {
+        "id": "guid-22",
+        "kind": "purchase",
+        "name": "Прочее",
+        "iconKey": "ellipsis",
+        "tags": [
+          "Неопределённые расходы"
+        ]
+      },
+      {
+        "id": "guid-23",
+        "kind": "purchase",
+        "name": "Путешествия",
+        "iconKey": "plane",
+        "tags": [
+          "Билеты",
+          "гостиницы",
+          "экскурсии"
+        ]
+      },
+      {
+        "id": "guid-24",
+        "kind": "purchase",
+        "name": "Развлечения",
+        "iconKey": "gamepad-2",
+        "tags": [
+          "Игры",
+          "кино",
+          "концерты",
+          "мероприятия"
+        ]
+      },
+      {
+        "id": "guid-25",
+        "kind": "purchase",
+        "name": "Связь и интернет",
+        "iconKey": "smartphone",
+        "tags": [
+          "Мобильная связь",
+          "домашний интернет"
+        ]
+      },
+      {
+        "id": "guid-26",
+        "kind": "purchase",
+        "name": "Спорт",
+        "iconKey": "dumbbell",
+        "tags": [
+          "Спортзал",
+          "инвентарь",
+          "тренировки"
+        ]
+      },
+      {
+        "id": "guid-27",
+        "kind": "purchase",
+        "name": "Техника",
+        "iconKey": "monitor",
+        "tags": [
+          "Электроника",
+          "компьютеры",
+          "аксессуары"
+        ]
+      },
+      {
+        "id": "guid-28",
+        "kind": "purchase",
+        "name": "Транспорт",
+        "iconKey": "car-front",
+        "tags": [
+          "Общественный транспорт",
+          "такси",
+          "топливо",
+          "парковка",
+          "обслуживание авто"
+        ]
+      },
+      {
+        "id": "guid-29",
+        "kind": "purchase",
+        "name": "Финансовые расходы",
+        "iconKey": "wallet",
+        "tags": [
+          "Комиссии",
+          "проценты по кредитам",
+          "страховки"
+        ]
+      }
+    ],
+    "headers": {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/users",
+    "status": 201,
+    "body": {
+      "id": "guid-30",
+      "telegramId": 0,
+      "name": "Baseline owner",
+      "sex": 0,
+      "colorRaw": "XlTM/w==",
+      "imageRaw": null,
+      "telegramNotificationsEnabled": true,
+      "hasAvatar": false
+    },
+    "headers": {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/users/{id}",
+    "status": 200,
+    "body": {
+      "id": "guid-30",
+      "telegramId": 0,
+      "name": "Baseline owner",
+      "sex": 0,
+      "colorRaw": "XlTM/w==",
+      "imageRaw": null,
+      "telegramNotificationsEnabled": true,
+      "hasAvatar": false
+    },
+    "headers": {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  {
+    "method": "PUT",
+    "path": "/api/users/{id}",
+    "status": 200,
+    "body": {
+      "id": "guid-30",
+      "telegramId": 0,
+      "name": "Baseline owner edited",
+      "sex": 0,
+      "colorRaw": "XlTM/w==",
+      "imageRaw": null,
+      "telegramNotificationsEnabled": true,
+      "hasAvatar": false
+    },
+    "headers": {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/categories",
+    "status": 201,
+    "body": {
+      "id": "guid-31",
+      "kind": "purchase",
+      "name": "QA isolated category",
+      "iconKey": null,
+      "tags": [
+        "baseline"
+      ]
+    },
+    "headers": {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  {
+    "method": "PUT",
+    "path": "/api/categories/{id}",
+    "status": 200,
+    "body": {
+      "id": "guid-31",
+      "kind": "purchase",
+      "name": "QA isolated edited",
+      "iconKey": null,
+      "tags": [
+        "baseline"
+      ]
+    },
+    "headers": {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/incomes",
+    "status": 201,
+    "body": {
+      "id": "guid-32",
+      "userId": "guid-30",
+      "user": {
+        "id": "guid-30",
+        "telegramId": 0,
+        "name": "Baseline owner edited",
+        "sex": 0,
+        "colorRaw": "XlTM/w==",
+        "imageRaw": null,
+        "telegramNotificationsEnabled": true,
+        "hasAvatar": false
+      },
+      "messageId": 0,
+      "sum": 1234.56,
+      "source": "QA income",
+      "addedOn": "2026-10-25T00:30:00",
+      "categoryId": null,
+      "categoryConfirmed": false,
+      "currency": "RSD",
+      "addedOnUtc": "2026-10-24T22:30:00+00:00",
+      "rateDate": "2026-10-25"
+    },
+    "headers": {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/incomes/{id}",
+    "status": 200,
+    "body": {
+      "id": "guid-32",
+      "userId": "guid-30",
+      "user": {
+        "id": "guid-30",
+        "telegramId": 0,
+        "name": "Baseline owner edited",
+        "sex": 0,
+        "colorRaw": "XlTM/w==",
+        "imageRaw": null,
+        "telegramNotificationsEnabled": true,
+        "hasAvatar": false
+      },
+      "messageId": 0,
+      "sum": 1234.56,
+      "source": "QA income",
+      "addedOn": "2026-10-25T00:30:00",
+      "categoryId": null,
+      "categoryConfirmed": false,
+      "currency": "RSD",
+      "addedOnUtc": "2026-10-24T22:30:00+00:00",
+      "rateDate": "2026-10-25"
+    },
+    "headers": {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/incomes/classification/count",
+    "status": 200,
+    "body": {
+      "count": 1
+    },
+    "headers": {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/incomes/classification/queue",
+    "status": 200,
+    "body": {
+      "queuedCount": 0,
+      "pendingCount": 1
+    },
+    "headers": {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/incomes/classification/pending?includeCount=true",
+    "status": 200,
+    "body": [
+      {
+        "incomeId": "guid-32",
+        "revision": 0,
+        "source": "QA income",
+        "hasHistory": false,
+        "categoryId": null
+      }
+    ],
+    "headers": {
+      "X-Castar-Classification-Pending": "1",
+      "Cache-Control": "no-store",
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/incomes/{id}/classification?revision=0",
+    "status": 204,
+    "body": null,
+    "headers": {
+      "Cache-Control": "no-store"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/incomes/{id}/classification?revision=0",
+    "status": 409,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.10",
+      "title": "Доход уже изменился",
+      "status": 409
+    },
+    "headers": {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/problem+json"
+    }
+  },
+  {
+    "method": "PUT",
+    "path": "/api/incomes/{id}",
+    "status": 200,
+    "body": {
+      "id": "guid-32",
+      "userId": "guid-30",
+      "user": {
+        "id": "guid-30",
+        "telegramId": 0,
+        "name": "Baseline owner edited",
+        "sex": 0,
+        "colorRaw": "XlTM/w==",
+        "imageRaw": null,
+        "telegramNotificationsEnabled": true,
+        "hasAvatar": false
+      },
+      "messageId": 0,
+      "sum": 1235.67,
+      "source": "QA income",
+      "addedOn": "2026-10-25T00:30:00",
+      "categoryId": "guid-1",
+      "categoryConfirmed": true,
+      "currency": "RSD",
+      "addedOnUtc": "2026-10-24T22:30:00+00:00",
+      "rateDate": "2026-10-25"
+    },
+    "headers": {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  {
+    "check": "concurrent idempotent purchase",
+    "statuses": [
+      204,
+      204
+    ]
+  },
+  {
+    "method": "POST",
+    "path": "/api/purchases",
+    "status": 204,
+    "body": null,
+    "headers": {
+      "Cache-Control": "no-store"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/purchases",
+    "status": 409,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.10",
+      "title": "Покупка уже изменилась",
+      "status": 409,
+      "detail": "Обновите данные и повторите действие."
+    },
+    "headers": {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/problem+json"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/purchases/{id}",
+    "status": 200,
+    "body": {
+      "id": "guid-33",
+      "userId": "guid-30",
+      "name": "QA purchase",
+      "totalSum": 27.64,
+      "currency": "RSD",
+      "messageId": 0,
+      "addedOn": "2026-10-25T02:30:00",
+      "retailPlace": null,
+      "retailPlaceAddress": null,
+      "items": [
+        {
+          "id": "guid-34",
+          "name": "Fraction",
+          "category": null,
+          "quantity": 2.5,
+          "price": 12.34,
+          "sum": 30.85,
+          "currency": "RSD",
+          "budgetCategoryId": null,
+          "budgetCategoryName": null,
+          "budgetCategoryIconKey": null,
+          "categoryConfirmed": false,
+          "isEdited": false
+        },
+        {
+          "id": "guid-35",
+          "name": "Refund",
+          "category": null,
+          "quantity": -1,
+          "price": 3.21,
+          "sum": -3.21,
+          "currency": "RSD",
+          "budgetCategoryId": null,
+          "budgetCategoryName": null,
+          "budgetCategoryIconKey": null,
+          "categoryConfirmed": false,
+          "isEdited": false
+        }
+      ],
+      "receiptDate": null,
+      "addedOnUtc": "2026-10-25T01:30:00+00:00",
+      "rateDate": "2026-10-25",
+      "revision": 0,
+      "hasReceiptSource": false,
+      "supportsCurrencyEdit": false,
+      "supportsItemCurrencyEdit": true,
+      "owner": {
+        "name": "Baseline owner edited",
+        "hasAvatar": false
+      },
+      "isEdited": false,
+      "itemsDeferred": false
+    },
+    "headers": {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/purchases/classification/count",
+    "status": 200,
+    "body": {
+      "count": 1
+    },
+    "headers": {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/purchases/classification/queue",
+    "status": 200,
+    "body": {
+      "queuedCount": 0,
+      "pendingCount": 2
+    },
+    "headers": {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/purchases/classification/pending?includeCount=true",
+    "status": 200,
+    "body": [
+      {
+        "purchaseId": "guid-33",
+        "revision": 0,
+        "merchant": "",
+        "items": [
+          {
+            "itemId": "guid-35",
+            "name": "Refund",
+            "hasHistory": false,
+            "categoryId": null
+          },
+          {
+            "itemId": "guid-34",
+            "name": "Fraction",
+            "hasHistory": false,
+            "categoryId": null
+          }
+        ],
+        "purchaseName": "QA purchase"
+      }
+    ],
+    "headers": {
+      "X-Castar-Classification-Pending": "2",
+      "Cache-Control": "no-store",
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/purchases/{id}/classification?revision=0",
+    "status": 204,
+    "body": null,
+    "headers": {
+      "Cache-Control": "no-store"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/purchases/{id}/classification?revision=0",
+    "status": 409,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.10",
+      "title": "Покупка уже изменилась",
+      "status": 409,
+      "detail": "Обновите данные и повторите действие."
+    },
+    "headers": {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/problem+json"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/purchases/{id}",
+    "status": 200,
+    "body": {
+      "id": "guid-33",
+      "userId": "guid-30",
+      "name": "QA purchase",
+      "totalSum": 27.64,
+      "currency": "RSD",
+      "messageId": 0,
+      "addedOn": "2026-10-25T02:30:00",
+      "retailPlace": null,
+      "retailPlaceAddress": null,
+      "items": [
+        {
+          "id": "guid-34",
+          "name": "Fraction",
+          "category": null,
+          "quantity": 2.5,
+          "price": 12.34,
+          "sum": 30.85,
+          "currency": "RSD",
+          "budgetCategoryId": "guid-10",
+          "budgetCategoryName": "Жильё",
+          "budgetCategoryIconKey": "house",
+          "categoryConfirmed": false,
+          "isEdited": false
+        },
+        {
+          "id": "guid-35",
+          "name": "Refund",
+          "category": null,
+          "quantity": -1,
+          "price": 3.21,
+          "sum": -3.21,
+          "currency": "RSD",
+          "budgetCategoryId": "guid-10",
+          "budgetCategoryName": "Жильё",
+          "budgetCategoryIconKey": "house",
+          "categoryConfirmed": false,
+          "isEdited": false
+        }
+      ],
+      "receiptDate": null,
+      "addedOnUtc": "2026-10-25T01:30:00+00:00",
+      "rateDate": "2026-10-25",
+      "revision": 1,
+      "hasReceiptSource": false,
+      "supportsCurrencyEdit": false,
+      "supportsItemCurrencyEdit": true,
+      "owner": {
+        "name": "Baseline owner edited",
+        "hasAvatar": false
+      },
+      "isEdited": false,
+      "itemsDeferred": false
+    },
+    "headers": {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  {
+    "check": "concurrent stale revision",
+    "statuses": [
+      204,
+      409
+    ]
+  },
+  {
+    "method": "GET",
+    "path": "/api/purchases/{id}",
+    "status": 200,
+    "body": {
+      "id": "guid-33",
+      "userId": "guid-30",
+      "name": "QA purchase",
+      "totalSum": 46.79,
+      "currency": "RSD",
+      "messageId": 0,
+      "addedOn": "2026-10-25T02:30:00",
+      "retailPlace": null,
+      "retailPlaceAddress": null,
+      "items": [
+        {
+          "id": "guid-34",
+          "name": "Fraction",
+          "category": null,
+          "quantity": 2.5,
+          "price": 20.0,
+          "sum": 50.0,
+          "currency": "RSD",
+          "budgetCategoryId": "guid-10",
+          "budgetCategoryName": "Жильё",
+          "budgetCategoryIconKey": "house",
+          "categoryConfirmed": false,
+          "isEdited": false
+        },
+        {
+          "id": "guid-35",
+          "name": "Refund",
+          "category": null,
+          "quantity": -1,
+          "price": 3.21,
+          "sum": -3.21,
+          "currency": "RSD",
+          "budgetCategoryId": "guid-10",
+          "budgetCategoryName": "Жильё",
+          "budgetCategoryIconKey": "house",
+          "categoryConfirmed": false,
+          "isEdited": false
+        }
+      ],
+      "receiptDate": null,
+      "addedOnUtc": "2026-10-25T01:30:00+00:00",
+      "rateDate": "2026-10-25",
+      "revision": 2,
+      "hasReceiptSource": false,
+      "supportsCurrencyEdit": false,
+      "supportsItemCurrencyEdit": true,
+      "owner": {
+        "name": "Baseline owner edited",
+        "hasAvatar": false
+      },
+      "isEdited": false,
+      "itemsDeferred": false
+    },
+    "headers": {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/purchases/{id}",
+    "status": 200,
+    "body": {
+      "id": "guid-33",
+      "userId": "guid-30",
+      "name": "QA purchase",
+      "totalSum": 46.79,
+      "currency": "RSD",
+      "messageId": 0,
+      "addedOn": "2026-10-25T02:30:00",
+      "retailPlace": null,
+      "retailPlaceAddress": null,
+      "items": [
+        {
+          "id": "guid-34",
+          "name": "Fraction",
+          "category": null,
+          "quantity": 2.5,
+          "price": 20.0,
+          "sum": 50.0,
+          "currency": "RSD",
+          "budgetCategoryId": "guid-10",
+          "budgetCategoryName": "Жильё",
+          "budgetCategoryIconKey": "house",
+          "categoryConfirmed": false,
+          "isEdited": false
+        },
+        {
+          "id": "guid-35",
+          "name": "Refund",
+          "category": null,
+          "quantity": -1,
+          "price": 3.21,
+          "sum": -3.21,
+          "currency": "RSD",
+          "budgetCategoryId": "guid-10",
+          "budgetCategoryName": "Жильё",
+          "budgetCategoryIconKey": "house",
+          "categoryConfirmed": false,
+          "isEdited": false
+        }
+      ],
+      "receiptDate": "2026-10-25",
+      "addedOnUtc": "2026-10-25T01:30:00+00:00",
+      "rateDate": "2026-10-25",
+      "revision": 2,
+      "hasReceiptSource": false,
+      "isFiscalReceipt": true,
+      "supportsCurrencyEdit": false,
+      "supportsItemCurrencyEdit": false,
+      "owner": {
+        "name": "Baseline owner edited",
+        "hasAvatar": false
+      },
+      "isEdited": false,
+      "itemsDeferred": false
+    },
+    "headers": {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/purchases/{id}/items?revision=2",
+    "status": 400,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "Проверьте данные",
+      "status": 400,
+      "detail": "В фискальный чек нельзя добавлять товары."
+    },
+    "headers": {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/problem+json"
+    }
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/purchases/{id}/items/{id}?revision=2",
+    "status": 400,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "Проверьте данные",
+      "status": 400,
+      "detail": "Из фискального чека нельзя удалять товары."
+    },
+    "headers": {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/problem+json"
+    }
+  },
+  {
+    "method": "PUT",
+    "path": "/api/purchases/{id}/items/{id}?revision=2",
+    "status": 400,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "Проверьте данные",
+      "status": 400,
+      "detail": "Цену и количество товара из фискального чека изменить нельзя."
+    },
+    "headers": {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/problem+json"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/incomes?start=2026-10-01&finish=2026-10-31&startUtc=2026-10-01T00%3A00%3A00Z&finishUtc=2026-10-31T23%3A59%3A59Z",
+    "status": 200,
+    "body": [
+      {
+        "id": "guid-32",
+        "userId": "guid-30",
+        "user": {
+          "id": "guid-30",
+          "telegramId": 0,
+          "name": "Baseline owner edited",
+          "sex": 0,
+          "colorRaw": "XlTM/w==",
+          "imageRaw": null,
+          "telegramNotificationsEnabled": true,
+          "hasAvatar": false
+        },
+        "messageId": 0,
+        "sum": 1235.67,
+        "source": "QA income",
+        "addedOn": "2026-10-25T00:30:00",
+        "categoryId": "guid-1",
+        "categoryConfirmed": true,
+        "currency": "RSD",
+        "addedOnUtc": "2026-10-24T22:30:00+00:00",
+        "rateDate": "2026-10-25"
+      }
+    ],
+    "headers": {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/purchases?start=2026-10-01&finish=2026-10-31&startUtc=2026-10-01T00%3A00%3A00Z&finishUtc=2026-10-31T23%3A59%3A59Z",
+    "status": 200,
+    "body": [
+      {
+        "id": "guid-33",
+        "userId": "guid-30",
+        "name": "QA purchase",
+        "totalSum": 46.79,
+        "currency": "RSD",
+        "messageId": 0,
+        "addedOn": "2026-10-25T02:30:00",
+        "retailPlace": null,
+        "retailPlaceAddress": null,
+        "items": [
+          {
+            "id": "guid-34",
+            "name": "Fraction",
+            "category": null,
+            "quantity": 2.5,
+            "price": 20.0,
+            "sum": 50.0,
+            "currency": "RSD",
+            "budgetCategoryId": "guid-10",
+            "budgetCategoryName": "Жильё",
+            "budgetCategoryIconKey": "house",
+            "categoryConfirmed": false,
+            "isEdited": false
+          },
+          {
+            "id": "guid-35",
+            "name": "Refund",
+            "category": null,
+            "quantity": -1,
+            "price": 3.21,
+            "sum": -3.21,
+            "currency": "RSD",
+            "budgetCategoryId": "guid-10",
+            "budgetCategoryName": "Жильё",
+            "budgetCategoryIconKey": "house",
+            "categoryConfirmed": false,
+            "isEdited": false
+          }
+        ],
+        "receiptDate": "2026-10-25",
+        "addedOnUtc": "2026-10-25T01:30:00+00:00",
+        "rateDate": "2026-10-25",
+        "revision": 2,
+        "hasReceiptSource": false,
+        "isFiscalReceipt": true,
+        "supportsCurrencyEdit": false,
+        "supportsItemCurrencyEdit": false,
+        "owner": {
+          "name": "Baseline owner edited",
+          "hasAvatar": false
+        },
+        "isEdited": false,
+        "itemsDeferred": false
+      }
+    ],
+    "headers": {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/purchases/summary?start=2026-10-01&finish=2026-10-31&startUtc=2026-10-01T00%3A00%3A00Z&finishUtc=2026-10-31T23%3A59%3A59Z",
+    "status": 200,
+    "body": [
+      {
+        "id": "guid-33",
+        "userId": "guid-30",
+        "name": "QA purchase",
+        "totalSum": 46.79,
+        "currency": "RSD",
+        "addedOn": "2026-10-25T02:30:00",
+        "items": [],
+        "receiptDate": "2026-10-25",
+        "addedOnUtc": "2026-10-25T01:30:00+00:00",
+        "rateDate": "2026-10-25",
+        "revision": 2,
+        "isFiscalReceipt": true,
+        "owner": {
+          "name": "Baseline owner edited"
+        },
+        "itemsDeferred": true,
+        "hasUncategorizedItems": false
+      }
+    ],
+    "headers": {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/budget/operations?start=2026-10-01&finish=2026-10-31&startUtc=2026-10-01T00%3A00%3A00Z&finishUtc=2026-10-31T23%3A59%3A59Z&includeOpening=true",
+    "status": 200,
+    "body": [
+      {
+        "isIncome": true,
+        "currency": "RSD",
+        "amount": 1235.67,
+        "addedOnUtc": "2026-10-24T22:30:00+00:00",
+        "rateDate": "2026-10-25",
+        "receiptDate": null
+      },
+      {
+        "isIncome": false,
+        "currency": "RSD",
+        "amount": 46.79,
+        "addedOnUtc": "2026-10-25T01:30:00+00:00",
+        "rateDate": "2026-10-25",
+        "receiptDate": "2026-10-25"
+      }
+    ],
+    "headers": {
+      "X-Castar-Budget-Opening": "1",
+      "Cache-Control": "no-store",
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/budget/category-breakdown?startUtc=2026-10-01T00%3A00%3A00Z&endExclusiveUtc=2026-11-01T00%3A00%3A00Z",
+    "status": 200,
+    "body": [
+      {
+        "isIncome": true,
+        "categoryId": "guid-1",
+        "currency": "RSD",
+        "amount": 1235.67,
+        "rateDate": "2026-10-25",
+        "operationCount": 1
+      },
+      {
+        "isIncome": false,
+        "categoryId": "guid-10",
+        "currency": "RSD",
+        "amount": 46.79,
+        "rateDate": "2026-10-25",
+        "operationCount": 1
+      }
+    ],
+    "headers": {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/exchange-rates",
+    "status": 200,
+    "body": [
+      {
+        "currency": "RSD",
+        "date": "2026-10-25",
+        "quotedOn": "2026-10-25",
+        "rate": 1
+      }
+    ],
+    "headers": {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/exchange-rates",
+    "status": 200,
+    "body": [
+      {
+        "currency": "EUR",
+        "date": "2026-10-23",
+        "quotedOn": "2026-10-23",
+        "rate": 117.125
+      },
+      {
+        "currency": "RSD",
+        "date": "2026-10-23",
+        "quotedOn": "2026-10-23",
+        "rate": 1
+      }
+    ],
+    "headers": {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/exchange-rates",
+    "status": 400,
+    "body": {
+      "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+      "title": "Bad Request",
+      "status": 400,
+      "detail": "Укажите трёхбуквенный код целевой валюты."
+    },
+    "headers": {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/problem+json"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/recurring-purchases/notifications",
+    "status": 200,
+    "body": {
+      "enabled": true
+    },
+    "headers": {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  {
+    "method": "POST",
+    "path": "/api/backup",
+    "status": 200,
+    "body": null,
+    "headers": {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/vnd.sqlite3"
+    }
+  },
+  {
+    "method": "DELETE",
+    "path": "/api/categories/{id}",
+    "status": 204,
+    "body": null,
+    "headers": {
+      "Cache-Control": "no-store"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/purchases/{id}",
+    "status": 200,
+    "body": {
+      "id": "guid-33",
+      "userId": "guid-30",
+      "name": "QA purchase",
+      "totalSum": 46.79,
+      "currency": "RSD",
+      "messageId": 0,
+      "addedOn": "2026-10-25T02:30:00",
+      "retailPlace": null,
+      "retailPlaceAddress": null,
+      "items": [
+        {
+          "id": "guid-34",
+          "name": "Fraction",
+          "category": null,
+          "quantity": 2.5,
+          "price": 20.0,
+          "sum": 50.0,
+          "currency": "RSD",
+          "budgetCategoryId": "guid-10",
+          "budgetCategoryName": "Жильё",
+          "budgetCategoryIconKey": "house",
+          "categoryConfirmed": false,
+          "isEdited": false
+        },
+        {
+          "id": "guid-35",
+          "name": "Refund",
+          "category": null,
+          "quantity": -1,
+          "price": 3.21,
+          "sum": -3.21,
+          "currency": "RSD",
+          "budgetCategoryId": "guid-10",
+          "budgetCategoryName": "Жильё",
+          "budgetCategoryIconKey": "house",
+          "categoryConfirmed": false,
+          "isEdited": false
+        }
+      ],
+      "receiptDate": "2026-10-25",
+      "addedOnUtc": "2026-10-25T01:30:00+00:00",
+      "rateDate": "2026-10-25",
+      "revision": 2,
+      "hasReceiptSource": false,
+      "isFiscalReceipt": true,
+      "supportsCurrencyEdit": false,
+      "supportsItemCurrencyEdit": false,
+      "owner": {
+        "name": "Baseline owner edited",
+        "hasAvatar": false
+      },
+      "isEdited": false,
+      "itemsDeferred": false
+    },
+    "headers": {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  },
+  {
+    "method": "GET",
+    "path": "/api/incomes/{id}",
+    "status": 200,
+    "body": {
+      "id": "guid-32",
+      "userId": "guid-30",
+      "user": {
+        "id": "guid-30",
+        "telegramId": 0,
+        "name": "Baseline owner edited",
+        "sex": 0,
+        "colorRaw": "XlTM/w==",
+        "imageRaw": null,
+        "telegramNotificationsEnabled": true,
+        "hasAvatar": false
+      },
+      "messageId": 0,
+      "sum": 1235.67,
+      "source": "QA income",
+      "addedOn": "2026-10-25T00:30:00",
+      "categoryId": "guid-1",
+      "categoryConfirmed": true,
+      "currency": "RSD",
+      "addedOnUtc": "2026-10-24T22:30:00+00:00",
+      "rateDate": "2026-10-25"
+    },
+    "headers": {
+      "Cache-Control": "no-store",
+      "Content-Type": "application/json; charset=utf-8"
+    }
+  }
+]

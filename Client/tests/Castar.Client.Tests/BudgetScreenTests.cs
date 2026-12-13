@@ -1,5 +1,8 @@
 ﻿using System.Windows.Controls;
 using Castar.Api;
+using System.Windows;
+using System.Windows.Input;
+using System.Windows.Threading;
 using Castar.Contents;
 using Castar.Converters;
 using Castar.Currency;
@@ -28,6 +31,7 @@ internal static class BudgetScreenTests
         var settingsScreen = new SettingsContent(settings, server, updates, exchangeRates);
         Check(purchases.FindName("PurchasesList") is ListView { ItemsSource: not null },
             "purchases screen binds its collection");
+        VerifyPurchaseMergeMenu(purchases);
         Check(incomes.DataContext is IncomesViewModel && incomes.FindName("IncomesListView") is ListView,
             "incomes screen loads its view model");
         Check(dashboard.FindName("Totals") is ItemsControl,
@@ -67,6 +71,58 @@ internal static class BudgetScreenTests
 
         var undated = source with { RateDate = null, ReceiptDate = null, AddedOn = null };
         Check(!PurchaseRow.RateKeys(undated).Any(), "undated purchases request no currency rate");
+    }
+
+    private static void VerifyPurchaseMergeMenu(PurchasesContent purchases)
+    {
+        var date = new DateOnly(2026, 12, 1);
+        var manual = new PurchaseDto(Guid.NewGuid(), Guid.NewGuid(), "Ручная покупка", 0, "RSD", 0, date.ToDateTime(TimeOnly.MinValue), null, null, [])
+        {
+            Revision = 0,
+            RateDate = date,
+            CanMerge = true
+        };
+        var rates = new Dictionary<(string, DateOnly), decimal>();
+        var target = new PurchaseRow(manual, "RSD", rates, null);
+        var source = new PurchaseRow(manual with { Id = Guid.NewGuid() }, "RSD", rates, null);
+        var receipt = new PurchaseRow(manual with { Id = Guid.NewGuid(), CanMerge = false, IsFiscalReceipt = true }, "RSD", rates, null);
+        var otherDate = new PurchaseRow(manual with { Id = Guid.NewGuid(), RateDate = date.AddDays(1) }, "RSD", rates, null);
+        var list = (ListView)purchases.FindName("PurchasesList");
+        list.ItemsSource = new[] { target, source, receipt, otherDate };
+        var window = new Window { Content = purchases, Width = 1100, Height = 700, ShowInTaskbar = false };
+        var application = Application.Current;
+        application.ShutdownMode = ShutdownMode.OnExplicitShutdown;
+        window.Show();
+        try
+        {
+            window.UpdateLayout();
+            var container = (ListViewItem)list.ItemContainerGenerator.ContainerFromItem(target);
+            var menu = (ContextMenu)purchases.FindResource("PurchaseRowMenu");
+            var merge = menu.Items.OfType<MenuItem>().Single(item => Equals(item.Header, "Объединить покупки"));
+            var cases = new[]
+            {
+                (source, Visibility.Visible, true, "compatible manual purchases"),
+                (receipt, Visibility.Collapsed, false, "selection with a receipt"),
+                (otherDate, Visibility.Visible, false, "different rate dates")
+            };
+            foreach (var (selected, visibility, enabled, scenario) in cases)
+            {
+                list.SelectedItems.Clear();
+                list.SelectedItems.Add(target);
+                list.SelectedItems.Add(selected);
+                container.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Right) { RoutedEvent = UIElement.PreviewMouseRightButtonDownEvent });
+                container.RaiseEvent(new MouseButtonEventArgs(Mouse.PrimaryDevice, 0, MouseButton.Right) { RoutedEvent = UIElement.PreviewMouseRightButtonUpEvent });
+                var opened = menu.IsOpen;
+                window.Dispatcher.Invoke(() => { }, DispatcherPriority.Background);
+                Check(opened && list.SelectedItems.Count == 2 && merge.Visibility == visibility && merge.IsEnabled == enabled,
+                    $"right-click merge menu for {scenario} (open {opened}, selected {list.SelectedItems.Count}, visibility {merge.Visibility}, enabled {merge.IsEnabled})");
+                menu.IsOpen = false;
+            }
+        }
+        finally
+        {
+            window.Close();
+        }
     }
 
     private static void Check(bool condition, string name)

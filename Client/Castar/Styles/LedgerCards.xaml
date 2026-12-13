@@ -13,6 +13,9 @@
  <Viewbox x:Key="Ledger.SourceIcon" x:Shared="False" Width="16" Height="16">
   <Path Data="{StaticResource Lucide.file-text}" Fill="Transparent" Stroke="{DynamicResource Foreground.White}" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
  </Viewbox>
+ <Viewbox x:Key="Ledger.MergeIcon" x:Shared="False" Width="16" Height="16">
+  <Path Data="{StaticResource Lucide.merge}" Stroke="{DynamicResource Foreground.White}" StrokeThickness="1.5" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/>
+ </Viewbox>
  <ControlTemplate x:Key="LedgerButtonTemplate" TargetType="Button">
             <Border x:Name="Surface" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
                     BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding Border.CornerRadius}" SnapsToDevicePixels="True">

@@ -98,6 +98,10 @@ internal static class PurchaseAggregate
     internal static bool IsFiscal(
         CastarDbContext db,
         Purchase purchase) => IsFiscalReceipt(purchase) || db.Entry(purchase).Property<byte[]>(CastarDbContext.ReceiptKey).CurrentValue is not null;
+
+    internal static bool CanMerge(Purchase purchase) =>
+        purchase.IsManual && !IsFiscalReceipt(purchase) && !HasReceiptSource(purchase) && purchase.Adjustment is null;
+
     internal static string? FiscalCurrency(Purchase purchase) => FiscalReceiptSnapshot.Read(purchase.OriginalReceiptSnapshot)?.Currency ?? purchase.Currency;
     internal static void PreserveOriginalReceipt(Purchase purchase)
     {

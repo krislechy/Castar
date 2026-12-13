@@ -29,6 +29,11 @@ public sealed record PurchaseDto(Guid Id, Guid UserId, string Name, decimal Tota
     {
         get; init;
     }
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingDefault)]
+    public bool CanMerge
+    {
+        get; init;
+    }
     public bool SupportsCurrencyEdit
     {
         get; init;

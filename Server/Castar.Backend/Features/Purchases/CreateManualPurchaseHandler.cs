@@ -84,6 +84,7 @@ public sealed class CreateManualPurchaseHandler
         var purchase = new Purchase
         {
             Id = input.Id,
+            IsManual = true,
             UserId = ownerId,
             AddedOn = date,
             Currency = currency,

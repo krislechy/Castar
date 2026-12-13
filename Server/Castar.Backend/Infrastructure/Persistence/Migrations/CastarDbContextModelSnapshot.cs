@@ -326,6 +326,9 @@ partial class CastarDbContextModelSnapshot : ModelSnapshot
                     .HasMaxLength(400)
                     .HasColumnType("TEXT");
 
+                b.Property<bool>("IsManual")
+                    .HasColumnType("INTEGER");
+
                 b.Property<string>("OriginalReceiptSnapshot")
                     .HasColumnType("TEXT");
 

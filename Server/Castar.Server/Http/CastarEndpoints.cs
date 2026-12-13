@@ -59,6 +59,7 @@ public static partial class CastarEndpoints
         api.MapPut("/purchases/{purchaseId:guid}", EditPurchase);
         api.MapPut("/purchases/{purchaseId:guid}/items/{itemId:guid}", EditPurchaseItem);
         api.MapPost("/purchases/{purchaseId:guid}/items", AddPurchaseItem);
+        api.MapPost("/purchases/{purchaseId:guid}/merge", MergePurchases);
         api.MapDelete("/purchases/{purchaseId:guid}", DeletePurchase);
         api.MapDelete("/purchases/{purchaseId:guid}/items/{itemId:guid}", DeletePurchaseItem);
         return api;
@@ -105,6 +106,9 @@ public static partial class CastarEndpoints
 
     private static async Task<IResult> GetPurchaseReceiptSource(Guid purchaseId, GetPurchaseReceiptSourceHandler handler, CancellationToken token) =>
         (await handler.HandleAsync(purchaseId, token)).ToHttp();
+
+    private static async Task<IResult> MergePurchases(Guid purchaseId, PurchaseRevisionDto?[] selection, MergePurchasesHandler handler, CancellationToken token) =>
+        (await handler.HandleAsync(purchaseId, selection, token)).ToHttp();
 
     private static async Task<IResult> DeletePurchase(Guid purchaseId, long revision, HttpRequest request,
         DeletePurchaseHandler handler, CancellationToken token)

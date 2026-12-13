@@ -1,6 +1,7 @@
 using Castar.Api;
 using Castar.Models.DataBase;
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Net;
 using System.Net.Http;
@@ -73,6 +74,9 @@ public sealed partial class CastarServerClient
 
     public Task<bool> DeletePurchaseAsync(Guid id, long revision, CancellationToken cancellationToken = default) =>
         DeleteAsync(FormattableString.Invariant($"api/purchases/{id:D}?revision={revision}"), cancellationToken);
+
+    public Task<bool> MergePurchasesAsync(Guid targetId, IReadOnlyList<PurchaseRevisionDto> selection, CancellationToken cancellationToken) =>
+        SendMutationAsync(HttpMethod.Post, $"api/purchases/{targetId:D}/merge", cancellationToken, selection);
 
     public Task<bool> DeletePurchaseItemAsync(Guid purchaseId, Guid itemId, long revision,
         CancellationToken cancellationToken = default) =>

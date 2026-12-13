@@ -26,6 +26,7 @@ public sealed class CreatePurchaseHandler
                 .FirstOrDefaultAsync(user => user.TelegramId == telegramId, cancellationToken) ?? throw new InvalidOperationException($"Пользователя с идентификатором {telegramId} нет в базе.");
             purchase.UserId = owner.Id;
             purchase.AddedOn ??= DateTime.UtcNow;
+            purchase.IsManual = true;
         }
 
         purchase.RecalculateManualTotals();

@@ -1,5 +1,7 @@
 ﻿using Castar.Models.SettingsModel;
 using Castar.Extensions;
+using Castar.Api;
+using Castar.Backend.Features.Shared;
 using System.Globalization;
 using Castar.Backend.Features.Users;
 using System.Text.RegularExpressions;
@@ -41,7 +43,8 @@ internal sealed class DatabaseChecks
             ("Receipt and queue result commit atomically across scopes", ReceiptAtomic),
             ("Category history rollback on revision overflow", Rollback),
             ("Budget event commit, cancellation and transaction rollback", Events),
-            ("Mixed currencies, precision and fiscal receipt limits", Money)
+            ("Mixed currencies, precision and fiscal receipt limits", Money),
+            ("Manual purchase merge, stale selection and atomic rollback", MergePurchases)
         };
         var failureCount = 0;
         foreach (var check in checks)
@@ -139,6 +142,7 @@ internal sealed class DatabaseChecks
         var saved = await db.Purchases.Include(p => p.Items).Include(p => p.Adjustment).SingleAsync();
         Equal(77.77m, saved.GetAmountsByCurrency().Single().Amount, "receipt total survives item amount migration");
         Equal(27.77m, saved.Adjustment!.Amount, "receipt discrepancy represented exactly");
+        Check(!saved.IsManual, "legacy receipt is excluded from manual merge");
         Equal(123.45m, (await db.Incomes.SingleAsync()).Sum, "income amount preserved");
         var date = saved.AddedOn;
         await CastarSqliteSchema.MigrateAsync(db);
@@ -152,9 +156,17 @@ internal sealed class DatabaseChecks
             command.CommandText = "SELECT TotalSum FROM Purchases";
             Equal(77.77m, Convert.ToDecimal(await command.ExecuteScalarAsync(), System.Globalization.CultureInfo.InvariantCulture), "down migration preserves financial total");
         }
+        await db.GetService<IMigrator>().MigrateAsync("20261122192025_RemoveLegacyPurchaseCategory");
+        await db.Database.ExecuteSqlAsync($"""
+            INSERT INTO Purchases (Id, UserId, Name, AddedOn, CreatedOn) VALUES
+                ({Guid.NewGuid()}, {user}, 'Before subscriptions', '2026-11-21 12:00:00', '2026-11-21 12:00:00'),
+                ({Guid.NewGuid()}, {user}, 'Unknown origin', '2026-11-23 12:00:00', '2026-11-23 12:00:00');
+            """);
         await CastarSqliteSchema.MigrateAsync(db);
         db.ChangeTracker.Clear();
         Equal(27.77m, (await db.PurchaseAdjustments.SingleAsync()).Amount, "down/up restores adjustment");
+        Check((await db.Purchases.SingleAsync(row => row.Name == "Before subscriptions")).IsManual, "known manual legacy purchase can be merged");
+        Check(!(await db.Purchases.SingleAsync(row => row.Name == "Unknown origin")).IsManual, "unknown legacy origin is not assumed manual");
         await Integrity(db);
     }
 
@@ -380,6 +392,68 @@ internal sealed class DatabaseChecks
         Equal(PurchaseMutationResult.FiscalItemAddition, await new AddPurchaseItemHandler(db, new SettingsModel(), new RecordedEvents()).AddPurchaseItemAsync(p.Id, p.Revision, "Forbidden", 1, 1), "fiscal add rejected");
         Equal(PurchaseMutationResult.FiscalItemDeletion, await new DeletePurchaseItemHandler(db).DeletePurchaseItemAsync(p.Id, row.Item, p.Revision), "fiscal delete rejected");
         Equal(PurchaseMutationResult.FiscalItemAmounts, await new EditPurchaseItemHandler(db, new SettingsModel(), new RecordedEvents()).EditPurchaseItemAsync(p.Id, row.Item, p.Revision, "Coffee", 5, 12.34m), "fiscal quantities rejected");
+        await Integrity(db);
+    }
+
+    private async Task MergePurchases()
+    {
+        await using var db = await FreshContext("merge-purchases");
+        var seed = await Seed(db);
+        var target = await db.Purchases.SingleAsync();
+        target.IsManual = true;
+        var date = target.AddedOn!.Value;
+        var source = new Purchase { Name = "Source", UserId = seed.Owner, AddedOn = date.AddHours(1), IsManual = true };
+        var line = new Item { Name = "EUR line", Quantity = 3, Price = 0.333m, Currency = "EUR", BudgetCategoryId = seed.Category, CategoryState = ItemCategoryState.Confirmed };
+        source.Items.Add(line);
+        var subscription = new Purchase { Name = "Subscription", UserId = seed.Owner, AddedOn = date };
+        var receipt = new Purchase { Name = "Receipt", UserId = seed.Owner, AddedOn = date, IsManual = true, ReceiptDate = DateOnly.FromDateTime(date) };
+        var otherDay = new Purchase { Name = "Other date", UserId = seed.Owner, AddedOn = date.AddDays(1), IsManual = true };
+        var create = new CreatePurchaseHandler(db);
+        foreach (var purchase in new[] { source, subscription, receipt, otherDay })
+        {
+            await create.AddAsync(purchase);
+        }
+
+        db.ChangeTracker.Clear();
+        var handler = new MergePurchasesHandler(db);
+        var targetRevision = new PurchaseRevisionDto(target.Id, target.Revision);
+        var sourceRevision = new PurchaseRevisionDto(source.Id, source.Revision);
+        var selection = new[] { targetRevision, sourceRevision };
+        foreach (var excluded in new[] { subscription, receipt, otherDay })
+        {
+            var invalid = await handler.HandleAsync(target.Id, [targetRevision, new(excluded.Id, excluded.Revision)], default);
+            Equal(FeatureOutcome.Invalid, invalid.Outcome, "ineligible purchase rejected");
+        }
+
+        var stale = await handler.HandleAsync(target.Id, [targetRevision, sourceRevision with { Revision = sourceRevision.Revision + 1 }], default);
+        Equal(FeatureOutcome.Conflict, stale.Outcome, "stale selection rejected");
+
+        await db.Database.ExecuteSqlRawAsync("""
+            CREATE TRIGGER RejectPurchaseDelete BEFORE DELETE ON Purchases
+            BEGIN SELECT RAISE(ABORT, 'reject purchase deletion'); END;
+            """);
+        await ExpectAsync<DbUpdateException>(() => handler.HandleAsync(target.Id, selection, default), "merge should fail when source deletion fails");
+        db.ChangeTracker.Clear();
+        Equal(source.Id, (await db.Items.SingleAsync(item => item.Id == line.Id)).PurchaseId, "failed save rolls back move");
+        Equal(target.Revision, (await db.Purchases.SingleAsync(purchase => purchase.Id == target.Id)).Revision, "failed save rolls back revision");
+
+        await db.Database.ExecuteSqlRawAsync("DROP TRIGGER RejectPurchaseDelete");
+        db.ChangeTracker.Clear();
+        Equal(FeatureOutcome.NoContent, (await handler.HandleAsync(target.Id, selection, default)).Outcome, "manual purchase merge");
+        db.ChangeTracker.Clear();
+        var saved = await db.Purchases.Include(purchase => purchase.Items).SingleAsync(purchase => purchase.Id == target.Id);
+        Check(!await db.Purchases.AnyAsync(purchase => purchase.Id == source.Id), "source purchase removed");
+        Equal(2, saved.Items.Count, "both positions retained");
+        Equal(target.Name, saved.Name, "destination title retained");
+        Equal(target.RateDate, saved.RateDate, "destination historical rate date retained");
+        Equal(target.Revision + 1, saved.Revision, "destination revision updated");
+        var moved = saved.Items.Single(item => item.Id == line.Id);
+        Equal(0.999m, moved.Sum, "native sum retains precision");
+        Equal("EUR", moved.Currency, "currency retained");
+        Equal<Guid?>(seed.Category, moved.BudgetCategoryId, "category retained");
+        Equal(ItemCategoryState.Confirmed, moved.CategoryState, "category confirmation retained");
+        Equal<int?>(1, db.Entry(moved).Property<int?>("LineNumber").CurrentValue, "source positions appended");
+        Equal(FeatureOutcome.Conflict, (await handler.HandleAsync(target.Id, selection, default)).Outcome, "repeat cannot move positions twice");
         await Integrity(db);
     }
 

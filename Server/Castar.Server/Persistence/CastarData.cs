@@ -63,6 +63,7 @@ public static class CastarData
         services.AddScoped<Castar.Backend.Features.Purchases.CreateManualPurchaseHandler>();
         services.AddScoped<Castar.Backend.Features.Purchases.CreatePurchaseHandler>();
         services.AddScoped<Castar.Backend.Features.Purchases.DeletePurchaseHandler>();
+        services.AddScoped<Castar.Backend.Features.Purchases.MergePurchasesHandler>();
         services.AddScoped<Castar.Backend.Features.Purchases.DeletePurchaseItemHandler>();
         services.AddScoped<Castar.Backend.Features.Purchases.EditPurchaseHeaderHandler>();
         services.AddScoped<Castar.Backend.Features.Purchases.EditPurchaseItemHandler>();

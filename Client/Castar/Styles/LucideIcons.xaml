@@ -79,6 +79,7 @@
     <Geometry x:Key="Lucide.log-out">M16,17 l5-5-5-5 M21 12H9 M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4</Geometry>
     <Geometry x:Key="Lucide.map-pin">M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0 M15,10 A3,3 0 1 0 9,10 A3,3 0 1 0 15,10 Z</Geometry>
     <Geometry x:Key="Lucide.medal">M7.21 15 2.66 7.14a2 2 0 0 1 .13-2.2L4.4 2.8A2 2 0 0 1 6 2h12a2 2 0 0 1 1.6.8l1.6 2.14a2 2 0 0 1 .14 2.2L16.79 15 M11 12 5.12 2.2 M13,12 l5.88-9.8 M8 7h8 M17,17 A5,5 0 1 0 7,17 A5,5 0 1 0 17,17 Z M12 18v-2h-.5</Geometry>
+    <Geometry x:Key="Lucide.merge">M8 6l4-4 4 4 M12 2v10.3a4 4 0 0 1-1.172 2.872L4 22 M20 22l-5-5</Geometry>
     <Geometry x:Key="Lucide.message-circle">M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719</Geometry>
     <Geometry x:Key="Lucide.minus">M5 12h14</Geometry>
     <Geometry x:Key="Lucide.monitor">M4,3 H20 A2,2 0 0 1 22,5 V15 A2,2 0 0 1 20,17 H4 A2,2 0 0 1 2,15 V5 A2,2 0 0 1 4,3 Z M8,21 L16,21 M12,17 L12,21</Geometry>

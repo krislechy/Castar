@@ -111,10 +111,7 @@ public partial class PurchasesContent
             return;
         }
 
-        menu.DataContext = row;
-        menu.Tag = new ActionMenuSnapshot(row, connectionRevision);
-        menu.PlacementTarget = button;
-        menu.IsOpen = true;
+        OpenPurchaseActionMenu(menu, row, button, PlacementMode.Bottom);
         e.Handled = true;
     }
 
@@ -129,8 +126,6 @@ public partial class PurchasesContent
         menu.IsOpen = false;
         return snapshot.Row as T;
     }
-
-    private sealed record ActionMenuSnapshot(object Row, long ConnectionRevision);
 
     private async void PurchaseRow_DoubleClick(object sender, MouseButtonEventArgs e)
     {

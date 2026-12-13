@@ -100,6 +100,7 @@ public static class PurchaseModel
             Revision = purchase.Revision,
             HasReceiptSource = PurchaseFacts.HasReceiptSource(purchase),
             IsFiscalReceipt = isFiscal,
+            CanMerge = PurchaseAggregate.CanMerge(purchase),
             SupportsCurrencyEdit = false,
             SupportsItemCurrencyEdit = !isFiscal,
             AmountsByCurrency = amounts.Length > 1 ? amounts.Select(amount => new PurchaseAmountDto(amount.Amount, amount.Currency))

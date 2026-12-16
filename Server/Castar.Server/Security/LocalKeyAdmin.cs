@@ -8,7 +8,8 @@ using Microsoft.AspNetCore.Hosting.Server.Features;
 namespace Castar.Server;
 
 internal sealed class LocalKeyAdmin(
-    IConfiguration configuration, IServer server, ApiKeyStore keys, ServerActivationState activation, ILogger<LocalKeyAdmin> logger) : BackgroundService
+    IConfiguration configuration, IServer server, ApiKeyStore keys, ServerActivationState activation,
+    IServiceScopeFactory scopes, ILogger<LocalKeyAdmin> logger) : BackgroundService
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);
     private readonly Socket listener = new(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
@@ -62,12 +63,16 @@ internal sealed class LocalKeyAdmin(
             {
                 continue;
             }
+            catch (Exception error) when (error is Microsoft.EntityFrameworkCore.DbUpdateException or Microsoft.Data.Sqlite.SqliteException)
+            {
+                logger.LogWarning("Ошибка базы при обработке локальной команды ({ErrorType}).", error.GetType().Name);
+            }
         }
     }
 
     private static async Task<string> ReadCommandAsync(Stream stream, CancellationToken token)
     {
-        var buffer = new byte[512];
+        var buffer = new byte[4096];
         var used = 0;
         while (used < buffer.Length)
         {
@@ -105,6 +110,14 @@ internal sealed class LocalKeyAdmin(
         {
             switch (verb)
             {
+                case "owners":
+                case "scan":
+                case "scan-result":
+                    await using (var scope = scopes.CreateAsyncScope())
+                    {
+                        var scanner = scope.ServiceProvider.GetRequiredService<LocalReceiptScanner>();
+                        return await scanner.HandleAsync(verb, argument, token);
+                    }
                 case "list" when argument.Length == 0:
                     var addresses = server.Features.Get<IServerAddressesFeature>()?.Addresses;
                     return new

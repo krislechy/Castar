@@ -16,25 +16,23 @@ public sealed partial class CommandHandler
     private readonly CreatePurchaseHandler createPurchase;
     private readonly UpdatePurchaseHandler updatePurchase;
     private readonly DeletePurchaseHandler deletePurchase;
-    private readonly ImportTelegramPurchase receiptImport;
     private readonly IncomeQueries incomeQueries;
     private readonly ImportTelegramIncome incomeImport;
     private readonly UserQueries userQueries;
     private readonly IReceiptProvider[] providers;
-    private readonly IReceiptImportQueue? receiptQueue;
+    private readonly IReceiptImportQueue receiptQueue;
 
     public CommandHandler(SettingsModel settings, PurchaseQueries purchaseQueries,
         CreatePurchaseHandler createPurchase, UpdatePurchaseHandler updatePurchase,
-        DeletePurchaseHandler deletePurchase, ImportTelegramPurchase receiptImport,
+        DeletePurchaseHandler deletePurchase,
         IncomeQueries incomeQueries, ImportTelegramIncome incomeImport, UserQueries userQueries,
-        IEnumerable<IReceiptProvider> receiptProviders, IReceiptImportQueue? receiptQueue = null)
+        IEnumerable<IReceiptProvider> receiptProviders, IReceiptImportQueue receiptQueue)
     {
         this.settings = settings;
         this.purchaseQueries = purchaseQueries;
         this.createPurchase = createPurchase;
         this.updatePurchase = updatePurchase;
         this.deletePurchase = deletePurchase;
-        this.receiptImport = receiptImport;
         this.incomeQueries = incomeQueries;
         this.incomeImport = incomeImport;
         this.userQueries = userQueries;

@@ -7,25 +7,18 @@ using static Castar.Backend.Features.Purchases.PurchaseAggregate;
 
 namespace Castar.Backend.Features.Purchases;
 
-public sealed class ImportTelegramPurchase
+public sealed class ImportReceiptPurchase
 {
     private readonly CastarDbContext _db;
 
-    public ImportTelegramPurchase(CastarDbContext db)
+    public ImportReceiptPurchase(CastarDbContext db)
     {
         _db = db;
     }
 
-    public async Task<Purchase?> AddReceiptAsync(
-        Purchase purchase,
-        long telegramUserId,
-        string provider,
-        string receiptId,
-        CancellationToken cancellationToken)
+    internal async Task<Purchase?> AddForOwnerAsync(
+        Purchase purchase, string provider, string receiptId, CancellationToken cancellationToken)
     {
-        var owner = await _db.Users.AsNoTracking()
-            .FirstOrDefaultAsync(user => user.TelegramId == telegramUserId, cancellationToken) ?? throw new InvalidOperationException($"Пользователя с идентификатором {telegramUserId} нет в базе.");
-        purchase.UserId = owner.Id;
         purchase.AddedOn ??= DateTime.UtcNow;
         ArgumentException.ThrowIfNullOrWhiteSpace(provider);
         ArgumentException.ThrowIfNullOrWhiteSpace(receiptId);

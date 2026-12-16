@@ -265,7 +265,7 @@ internal sealed class DatabaseChecks
             db.Users.Add(user);
             await db.SaveChangesAsync();
             owner = user.Id;
-            var queue = new ReceiptRetryQueue(db, new ImportTelegramPurchase(db));
+            var queue = new ReceiptRetryQueue(db, new ImportReceiptPurchase(db));
             Check(await queue.EnqueueAsync(new("fixture", "fixture-source", owner, 42, 42, 1), DateTime.UtcNow.AddMinutes(-5), null, 1, default), "receipt enqueued");
             await db.Database.ExecuteSqlRawAsync("CREATE TRIGGER qa_fail_result BEFORE UPDATE OF Result ON QueuedReceipts WHEN NEW.Result IS NOT NULL BEGIN SELECT RAISE(ABORT,'qa fail result'); END");
         }
@@ -279,7 +279,7 @@ internal sealed class DatabaseChecks
         };
         await using (var db = Open("receipt-atomic"))
         {
-            var queue = new ReceiptRetryQueue(db, new ImportTelegramPurchase(db));
+            var queue = new ReceiptRetryQueue(db, new ImportReceiptPurchase(db));
             var row = (await queue.GetNextAsync(true, default))!;
             await ExpectAsync<DbUpdateException>(
                 () => queue.CompleteImportAsync(row, Receipt(), "fixture", "receipt-id", "Saved", default),
@@ -291,7 +291,7 @@ internal sealed class DatabaseChecks
             Equal(0, await db.Purchases.CountAsync(), "failed result commit rolls back receipt insert");
             Check((await db.QueuedReceipts.SingleAsync()).Result is null, "failed result remains pending");
             await db.Database.ExecuteSqlRawAsync("DROP TRIGGER qa_fail_result");
-            var queue = new ReceiptRetryQueue(db, new ImportTelegramPurchase(db));
+            var queue = new ReceiptRetryQueue(db, new ImportReceiptPurchase(db));
             var row = (await queue.GetNextAsync(true, default))!;
             await queue.CompleteImportAsync(row, Receipt(), "fixture", "receipt-id", "Saved", default);
         }
@@ -299,7 +299,7 @@ internal sealed class DatabaseChecks
         {
             var purchase = await db.Purchases.Include(x => x.Items).Include(x => x.Adjustment).SingleAsync();
             Equal(42.77m, purchase.GetAmountsByCurrency().Single().Amount, "retry commits one exact receipt amount");
-            var queue = new ReceiptRetryQueue(db, new ImportTelegramPurchase(db));
+            var queue = new ReceiptRetryQueue(db, new ImportReceiptPurchase(db));
             var row = (await queue.GetNextAsync(false, default))!;
             Equal("Saved", row.Result, "completed result survives scope disposal and disabled import");
             await queue.CompleteDeliveryAsync(row, DateTime.UtcNow, null, default);

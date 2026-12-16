@@ -16,18 +16,12 @@ namespace Castar.Backend.Features.Receipts;
 public sealed class ReceiptRetryQueue
 {
     private readonly CastarDbContext _db;
-    private readonly ImportTelegramPurchase _import;
+    private readonly ImportReceiptPurchase _import;
 
-    public ReceiptRetryQueue(CastarDbContext db, ImportTelegramPurchase import)
+    public ReceiptRetryQueue(CastarDbContext db, ImportReceiptPurchase import)
     {
         _db = db;
         _import = import;
-    }
-
-    public Task<bool> ContainsAsync(string providerId, string source, CancellationToken cancellationToken)
-    {
-        var key = GetKey(providerId, source);
-        return _db.QueuedReceipts.AnyAsync(receipt => receipt.Key == key, cancellationToken);
     }
 
     public Task<DateTime?> GetNextAttemptUtcAsync(
@@ -58,7 +52,11 @@ public sealed class ReceiptRetryQueue
             ChatId = request.ChatId,
             MessageId = request.MessageId
         };
-        Schedule(receipt, attemptedUtc, retryAfterUtc, retryMinutes);
+        receipt.LastAttemptUtc = attemptedUtc;
+        receipt.NextAttemptUtc = retryAfterUtc ?? attemptedUtc;
+        receipt.ScheduledRetryMinutes = retryMinutes;
+        receipt.RetryAfterUtc = retryAfterUtc;
+
         _db.QueuedReceipts.Add(receipt);
         try
         {
@@ -88,6 +86,12 @@ public sealed class ReceiptRetryQueue
             .ToListAsync(cancellationToken);
         foreach (var pending in reschedule)
         {
+            if (pending.NextAttemptUtc == pending.LastAttemptUtc)
+            {
+                pending.ScheduledRetryMinutes = retryMinutes;
+                continue;
+            }
+
             Schedule(pending, pending.LastAttemptUtc, pending.RetryAfterUtc, retryMinutes);
         }
 
@@ -99,9 +103,14 @@ public sealed class ReceiptRetryQueue
     }
 
     public Task<QueuedReceipt?> GetNextAsync(bool importEnabled, CancellationToken cancellationToken,
-        IReadOnlyCollection<string>? excludedKeys = null)
+        IReadOnlyCollection<string>? excludedKeys = null, bool telegramEnabled = true)
     {
         var candidates = _db.QueuedReceipts.Where(candidate => importEnabled || candidate.Result != null);
+        if (!telegramEnabled)
+        {
+            candidates = candidates.Where(candidate => candidate.ChatId == 0);
+        }
+
         if (excludedKeys is { Count: > 0 })
         {
             candidates = candidates.Where(candidate => !excludedKeys.Contains(candidate.Key));
@@ -117,9 +126,13 @@ public sealed class ReceiptRetryQueue
         _db.QueuedReceipts.Where(receipt => receipt.Key == key)
             .ExecuteUpdateAsync(setters => setters.SetProperty(receipt => receipt.NextAttemptUtc, nextAttemptUtc), token);
 
-    public Task<bool> HasRegisteredOwnerAsync(
+    public Task<string?> GetRegisteredOwnerNameAsync(
         QueuedReceipt receipt,
-        CancellationToken cancellationToken) => _db.Users.AsNoTracking().AnyAsync(user => user.Id == receipt.UserId && user.TelegramId == receipt.TelegramUserId, cancellationToken);
+        CancellationToken cancellationToken) => _db.Users.AsNoTracking()
+            .Where(user => user.Id == receipt.UserId && (receipt.ChatId == 0 || user.TelegramId == receipt.TelegramUserId))
+            .Select(user => user.Name)
+            .SingleOrDefaultAsync(cancellationToken);
+
     public async Task SetFailureAsync(QueuedReceipt receipt, string result, CancellationToken cancellationToken)
     {
         receipt.Result = result;
@@ -148,7 +161,8 @@ public sealed class ReceiptRetryQueue
         purchase.UserId = receipt.UserId;
         receipt.Result = successResult;
         // The importer uses this same scoped context. Its save commits the purchase and queue result together.
-        if (await _import.AddReceiptAsync(purchase, receipt.TelegramUserId, providerId, receiptId, cancellationToken) is null)
+        var imported = await _import.AddForOwnerAsync(purchase, providerId, receiptId, cancellationToken);
+        if (imported is null)
         {
             receipt.Result = "Этот чек уже добавлен.";
             await _db.SaveChangesAsync(cancellationToken);
@@ -186,7 +200,7 @@ public sealed class ReceiptRetryQueue
         receipt.NextAttemptUtc = retryAfterUtc is { } limit && limit > configured ? limit : configured;
     }
 
-    private static string GetKey(
+    public static string GetKey(
         string providerId,
         string source) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(string.Concat(providerId, "\0", source.Trim()))));
 }

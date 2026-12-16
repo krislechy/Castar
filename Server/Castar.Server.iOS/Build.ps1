@@ -198,13 +198,17 @@ try {
         $appSource = Join-Path $PSScriptRoot 'App'
         $app = Join-Path $bundle 'CastarControl.app'
         $frameworks = Join-Path $IosSdk 'System/Library/Frameworks'
-        $appObject = Join-Path $scratch 'App.o'
+        $appObjects = @()
         New-Item -ItemType Directory -Path $app | Out-Null
-        & $Zig cc -target aarch64-ios.15.0 -mcpu=apple_a9 -isysroot $IosSdk `
-            -isystem (Join-Path $IosSdk 'usr/include') -isystem (Join-Path $IosSdk 'usr/include/pthread') `
-            -iframework $frameworks -fobjc-arc -fblocks `
-            -O2 -Wall -Wextra -Werror -c (Join-Path $appSource 'main.m') -o $appObject
-        & $Ld64 @linkFlags "-F$frameworks" -S $appObject -framework UIKit -framework Foundation -lobjc -lSystem `
+        foreach ($source in 'main', 'ReceiptScanner') {
+            $appObject = Join-Path $scratch "$source.o"
+            & $Zig cc -target aarch64-ios.15.0 -mcpu=apple_a9 -isysroot $IosSdk `
+                -isystem (Join-Path $IosSdk 'usr/include') -isystem (Join-Path $IosSdk 'usr/include/pthread') `
+                -iframework $frameworks -fobjc-arc -fblocks `
+                -O2 -Wall -Wextra -Werror -c (Join-Path $appSource "$source.m") -o $appObject
+            $appObjects += $appObject
+        }
+        & $Ld64 @linkFlags "-F$frameworks" -S @appObjects -framework UIKit -framework Foundation -framework AVFoundation -framework QuartzCore -lobjc -lSystem `
             -o (Join-Path $app 'CastarControl')
         Copy-Item -LiteralPath (Join-Path $appSource 'Info.plist') -Destination $app
         foreach ($icon in @('AppIcon60@2x.png', 'AppIcon60@3x.png')) {

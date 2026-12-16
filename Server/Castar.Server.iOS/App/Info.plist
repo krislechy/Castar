@@ -23,13 +23,15 @@
         </dict>
     </dict>
     <key>CFBundleShortVersionString</key>
-    <string>0.11.29</string>
+    <string>0.11.31</string>
     <key>CFBundleVersion</key>
-    <string>39</string>
+    <string>41</string>
     <key>MinimumOSVersion</key>
     <string>15.0</string>
     <key>LSRequiresIPhoneOS</key>
     <true/>
+    <key>NSCameraUsageDescription</key>
+    <string>Камера считывает QR-коды чеков, чтобы добавлять покупки для выбранного пользователя.</string>
     <key>UIDeviceFamily</key>
     <array><integer>1</integer></array>
     <key>UISupportedInterfaceOrientations</key>

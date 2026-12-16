@@ -56,6 +56,7 @@ internal static class ServerServices
             services.AddHostedService(provider => provider.GetRequiredService<ReceiptImportQueue>());
             if (!string.IsNullOrWhiteSpace(configuration["Castar:LocalAdminDirectory"]))
             {
+                services.AddScoped<LocalReceiptScanner>();
                 services.AddHostedService<LocalKeyAdmin>();
             }
         }

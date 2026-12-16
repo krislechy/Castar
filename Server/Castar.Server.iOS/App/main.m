@@ -1,5 +1,6 @@
 #import <UIKit/UIKit.h>
 
+#import "ReceiptScanner.h"
 #include <errno.h>
 #include <fcntl.h>
 #include <poll.h>
@@ -164,6 +165,21 @@ static NSDictionary *SendAdminCommand(NSString *verb)
         return nil;
     id response = [NSJSONSerialization JSONObjectWithData:data options:0 error:NULL];
     return [response isKindOfClass:NSDictionary.class] ? response : nil;
+}
+
+void RunLocalCommand(NSString *command, void (^completion)(NSDictionary *))
+{
+    static dispatch_queue_t requests;
+    static dispatch_once_t once;
+    dispatch_once(&once, ^{
+        requests = dispatch_queue_create("org.castar.receipts", DISPATCH_QUEUE_CONCURRENT);
+    });
+    dispatch_async(requests, ^{
+        NSDictionary *response = SendAdminCommand(command);
+        dispatch_async(dispatch_get_main_queue(), ^{
+            completion(response ?: @{@"error": @"Сервер недоступен. Проверьте его в настройках."});
+        });
+    });
 }
 
 static NSString *ResponseString(NSDictionary *response, NSString *field)
@@ -519,7 +535,7 @@ typedef NS_ENUM(NSInteger, CastarKeysSection) {
 - (void)viewDidLoad
 {
     [super viewDidLoad];
-    self.title = @"Castar Server";
+    self.title = @"Настройки";
     self.navigationItem.backButtonDisplayMode = UINavigationItemBackButtonDisplayModeMinimal;
     self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:@"Ключи API"
         style:UIBarButtonItemStylePlain target:self action:@selector(openKeys:)];
@@ -759,6 +775,79 @@ typedef NS_ENUM(NSInteger, CastarKeysSection) {
 
 @end
 
+@interface CastarHomeViewController : UIViewController
+@property(nonatomic, strong) UIButton *addButton;
+@end
+
+@implementation CastarHomeViewController
+
+- (void)viewDidLoad
+{
+    [super viewDidLoad];
+    self.title = @"Castar";
+    self.view.backgroundColor = UIColor.systemGroupedBackgroundColor;
+    self.navigationItem.backButtonDisplayMode = UINavigationItemBackButtonDisplayModeMinimal;
+    self.navigationItem.rightBarButtonItem = [[UIBarButtonItem alloc] initWithTitle:@"Настройки"
+        style:UIBarButtonItemStylePlain target:self action:@selector(openSettings)];
+
+    UIButtonConfiguration *config = [UIButtonConfiguration filledButtonConfiguration];
+    config.title = @"Добавить чек";
+    config.image = [UIImage systemImageNamed:@"qrcode.viewfinder"];
+    config.imagePadding = 10;
+    config.buttonSize = UIButtonConfigurationSizeLarge;
+    config.cornerStyle = UIButtonConfigurationCornerStyleLarge;
+    self.addButton = [UIButton buttonWithConfiguration:config primaryAction:nil];
+    [self.addButton addTarget:self action:@selector(chooseOwner) forControlEvents:UIControlEventTouchUpInside];
+    self.addButton.translatesAutoresizingMaskIntoConstraints = NO;
+    [self.view addSubview:self.addButton];
+    UILayoutGuide *safe = self.view.safeAreaLayoutGuide;
+    [NSLayoutConstraint activateConstraints:@[
+        [self.addButton.centerXAnchor constraintEqualToAnchor:safe.centerXAnchor],
+        [self.addButton.centerYAnchor constraintEqualToAnchor:safe.centerYAnchor],
+        [self.addButton.widthAnchor constraintEqualToAnchor:safe.widthAnchor constant:-48],
+        [self.addButton.heightAnchor constraintGreaterThanOrEqualToConstant:60]
+    ]];
+}
+
+- (void)openSettings
+{
+    [self.navigationController pushViewController:[CastarStatusViewController new] animated:YES];
+}
+
+- (void)chooseOwner
+{
+    self.addButton.enabled = NO;
+    RunLocalCommand(@"owners", ^(NSDictionary *response) {
+        self.addButton.enabled = YES;
+        if (self.navigationController.topViewController != self) {
+            return;
+        }
+        NSArray *owners = response[@"owners"];
+        if (owners.count == 0) {
+            NSString *reason = ResponseString(response, @"error") ?: @"Сначала добавьте пользователя в Castar.";
+            UIAlertController *alert = [UIAlertController alertControllerWithTitle:@"Добавить чек"
+                message:reason preferredStyle:UIAlertControllerStyleAlert];
+            [alert addAction:[UIAlertAction actionWithTitle:@"Закрыть" style:UIAlertActionStyleCancel handler:nil]];
+            [self presentViewController:alert animated:YES completion:nil];
+            return;
+        }
+        UIAlertController *sheet = [UIAlertController alertControllerWithTitle:@"От чьего имени добавить чек?"
+            message:nil preferredStyle:UIAlertControllerStyleActionSheet];
+        for (NSDictionary *owner in owners) {
+            NSString *name = owner[@"name"];
+            [sheet addAction:[UIAlertAction actionWithTitle:name style:UIAlertActionStyleDefault
+                handler:^(__unused UIAlertAction *action) {
+                    ReceiptScanner *scanner = [[ReceiptScanner alloc] initWithOwnerID:owner[@"id"] name:name];
+                    [self.navigationController pushViewController:scanner animated:YES];
+                }]];
+        }
+        [sheet addAction:[UIAlertAction actionWithTitle:@"Отмена" style:UIAlertActionStyleCancel handler:nil]];
+        [self presentViewController:sheet animated:YES completion:nil];
+    });
+}
+
+@end
+
 @interface CastarAppDelegate : UIResponder <UIApplicationDelegate>
 @property(nonatomic, strong) UIWindow *window;
 @end
@@ -771,7 +860,7 @@ typedef NS_ENUM(NSInteger, CastarKeysSection) {
     (void)options;
     self.window = [[UIWindow alloc] initWithFrame:UIScreen.mainScreen.bounds];
     self.window.rootViewController = [[UINavigationController alloc]
-        initWithRootViewController:[[CastarStatusViewController alloc] init]];
+        initWithRootViewController:[CastarHomeViewController new]];
     [self.window makeKeyAndVisible];
     return YES;
 }

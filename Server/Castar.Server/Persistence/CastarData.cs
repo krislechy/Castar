@@ -70,7 +70,7 @@ public static class CastarData
         services.AddScoped<Castar.Backend.Features.Purchases.GetPurchaseDetailsHandler>();
         services.AddScoped<Castar.Backend.Features.Purchases.GetPurchaseReceiptSourceHandler>();
         services.AddScoped<Castar.Backend.Features.Purchases.GetPurchaseSummariesHandler>();
-        services.AddScoped<Castar.Backend.Features.Purchases.ImportTelegramPurchase>();
+        services.AddScoped<Castar.Backend.Features.Purchases.ImportReceiptPurchase>();
         services.AddScoped<Castar.Backend.Features.Purchases.ListPurchasesHandler>();
         services.AddScoped<Castar.Backend.Features.Purchases.PurchaseClassification>();
         services.AddScoped<Castar.Backend.Features.Purchases.PurchaseQueries>();

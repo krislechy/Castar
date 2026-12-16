@@ -1,11 +1,27 @@
 using Castar.Backend.Features.Users;
 using Castar.Extensions;
+using Castar.Models.SettingsModel;
+using Castar.Services.Receipts;
+using System.Text;
 using Telegram.Bot;
 
 namespace Castar.Services.TelegramBot;
 
 public static class TelegramNotificationDelivery
 {
+    public static string FormatReceipt(SettingsModel settings, string owner, Receipt receipt)
+    {
+        var text = new StringBuilder()
+            .AppendLine($"{settings.TelegramBot.PurchaseCreateEmoji} {owner} добавил(а) покупку [{receipt.Name}]")
+            .AppendLine($"{receipt.RetailPlace} / {receipt.RetailPlaceAddress}")
+            .AppendLine($"Итого: {receipt.Total:F2} {receipt.Currency}");
+        foreach (var item in receipt.Items)
+        {
+            text.AppendLine($"{settings.TelegramBot.ItemEmoji} {item.Name} × {item.Quantity} — {item.Total:F2} {receipt.Currency}");
+        }
+        return text.ToString();
+    }
+
     public static string FormatManualAmount(decimal amount, string? currency) => currency is null
         ? amount.ToCurrency()
         : $"{amount:0.00##########################} {currency}";

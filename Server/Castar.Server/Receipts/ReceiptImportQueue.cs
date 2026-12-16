@@ -33,51 +33,89 @@ internal sealed class ReceiptImportQueue : BackgroundService, IReceiptImportQueu
 
     private readonly SemaphoreSlim changed = new(0, 1);
     private const int MaximumConcurrentReceipts = 4;
+    private const string NotificationPrefix = "receipt-notify:";
     private readonly Dictionary<string, Task> running = [];
+    private readonly OrderedDictionary<string, string> scanResults = new();
     private long settingsRevision;
     private (long Revision, int RetryMinutes)? reconciledSchedule;
     private DateTime UtcNow => clock.GetUtcNow().UtcDateTime;
 
-    public async Task<bool> ContainsAsync(string providerId, string source, CancellationToken cancellationToken)
+    public async Task<ReceiptSubmissionResult> SubmitAsync(ReceiptRetryRequest request, CancellationToken token)
     {
-        await using var scope = scopes.CreateAsyncScope();
-        var queue = scope.ServiceProvider.GetRequiredService<ReceiptRetryQueue>();
-        return await queue.ContainsAsync(providerId, source, cancellationToken);
-    }
+        var receiptSettings = settings.Receipts;
+        if (!receiptSettings.IsEnabled)
+        {
+            return new(false, Error: "Импорт чеков отключён в настройках.");
+        }
 
-    public async Task<DateTime?> GetNextAttemptUtcAsync(string providerId, string source, CancellationToken cancellationToken)
-    {
-        await using var scope = scopes.CreateAsyncScope();
-        var queue = scope.ServiceProvider.GetRequiredService<ReceiptRetryQueue>();
-        return await queue.GetNextAttemptUtcAsync(providerId, source, cancellationToken);
-    }
+        var source = request.Source.Trim();
+        var provider = providers.FirstOrDefault(candidate => candidate.CanHandle(source));
+        if (provider is null || source.Any(char.IsControl))
+        {
+            return new(false);
+        }
 
-    public async Task<bool> EnqueueAsync(ReceiptRetryRequest request, DateTime? retryAfterUtc, CancellationToken cancellationToken)
-    {
+        if (provider.Id == Nalog.ProviderId)
+        {
+            if (!IsFiscalQuery(source))
+            {
+                return new(false);
+            }
+            if (string.IsNullOrWhiteSpace(settings.NalogFNS.INN) || string.IsNullOrWhiteSpace(settings.NalogFNS.Password))
+            {
+                return new(false, Error: "Для российских чеков укажите данные ФНС в настройках сервера.");
+            }
+        }
+
         await using var scope = scopes.CreateAsyncScope();
+        var users = scope.ServiceProvider.GetRequiredService<UserQueries>();
+        var owner = await users.FindAsync(request.UserId, token);
+        if (owner is null || request.ChatId != 0 && owner.TelegramId != request.TelegramUserId)
+        {
+            return new(false, Error: "Пользователь больше не зарегистрирован.");
+        }
+
         var queue = scope.ServiceProvider.GetRequiredService<ReceiptRetryQueue>();
         var revision = Interlocked.Read(ref settingsRevision);
-        var retryMinutes = settings.Receipts.RetryMinutes;
-        var submission = new ReceiptRetrySubmission(request.ProviderId, request.Source, request.UserId,
+        var submission = new ReceiptRetrySubmission(provider.Id, source, owner.Id,
             request.TelegramUserId, request.ChatId, request.MessageId);
-        if (!await queue.EnqueueAsync(submission, UtcNow, retryAfterUtc, retryMinutes, cancellationToken))
+        var key = ReceiptRetryQueue.GetKey(provider.Id, source);
+        if (!await queue.EnqueueAsync(submission, UtcNow, null, receiptSettings.RetryMinutes, token))
         {
-            return false;
+            var due = await queue.GetNextAttemptUtcAsync(provider.Id, source, token);
+            var message = due > UtcNow
+                ? $"Этот чек уже в очереди. Следующая попытка: {due:dd.MM.yyyy HH:mm:ss} UTC."
+                : "Этот чек уже в очереди.";
+            return new(false, key, message);
         }
-        // Settings can change before this insert commits, after the worker has already rescheduled existing rows.
-        if (revision != Interlocked.Read(ref settingsRevision) || retryMinutes != settings.Receipts.RetryMinutes)
+
+        if (request.ChatId == 0)
+        {
+            lock (scanResults)
+            {
+                scanResults.Remove(key);
+            }
+        }
+        if (revision != Interlocked.Read(ref settingsRevision) || receiptSettings.RetryMinutes != settings.Receipts.RetryMinutes)
         {
             Interlocked.Increment(ref settingsRevision);
         }
+
         Wake();
-        return true;
+        return new(true, key);
     }
 
-    public async Task SetAcknowledgementAsync(string providerId, string source, int messageId, CancellationToken cancellationToken)
+    private static bool IsFiscalQuery(string source)
     {
-        await using var scope = scopes.CreateAsyncScope();
-        var queue = scope.ServiceProvider.GetRequiredService<ReceiptRetryQueue>();
-        await queue.SetAcknowledgementAsync(providerId, source, messageId, cancellationToken);
+        var fields = Microsoft.AspNetCore.WebUtilities.QueryHelpers.ParseQuery(source);
+        foreach (var key in new[] { "t", "s", "fn", "i", "fp", "n" })
+        {
+            if (!fields.TryGetValue(key, out var value) || value.Count != 1 || string.IsNullOrWhiteSpace(value[0]))
+            {
+                return false;
+            }
+        }
+        return true;
     }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
@@ -142,10 +180,8 @@ internal sealed class ReceiptImportQueue : BackgroundService, IReceiptImportQueu
         }
         var revision = Interlocked.Read(ref settingsRevision);
         var receiptSettings = settings.Receipts;
-        if (!settings.Systems.IsEnableTelegramBot || string.IsNullOrWhiteSpace(settings.TelegramBot.TelegramBotApi_KEY))
-        {
-            return null;
-        }
+        var telegramEnabled = settings.Systems.IsEnableTelegramBot &&
+            !string.IsNullOrWhiteSpace(settings.TelegramBot.TelegramBotApi_KEY);
         await using var scope = scopes.CreateAsyncScope();
         var queue = scope.ServiceProvider.GetRequiredService<ReceiptRetryQueue>();
         var schedule = (revision, receiptSettings.RetryMinutes);
@@ -154,7 +190,7 @@ internal sealed class ReceiptImportQueue : BackgroundService, IReceiptImportQueu
             await queue.ReconcileScheduleAsync(receiptSettings.RetryMinutes, cancellationToken);
             reconciledSchedule = schedule;
         }
-        var receipt = await queue.GetNextAsync(receiptSettings.IsEnabled, cancellationToken, running.Keys.ToArray());
+        var receipt = await queue.GetNextAsync(receiptSettings.IsEnabled, cancellationToken, running.Keys.ToArray(), telegramEnabled);
         var now = UtcNow;
         if (receipt is null || receipt.NextAttemptUtc > now)
         {
@@ -185,7 +221,22 @@ internal sealed class ReceiptImportQueue : BackgroundService, IReceiptImportQueu
             }
             if (receipt.Result is not null)
             {
-                var delay = await notifications.DeliverAsync(receipt, token);
+                var broadcast = receipt.Result.StartsWith(NotificationPrefix, StringComparison.Ordinal);
+                if (receipt.ChatId == 0)
+                {
+                    RecordScanResult(receipt.Key, broadcast ? string.Empty : receipt.Result);
+                }
+
+                TimeSpan? delay = null;
+                if (broadcast)
+                {
+                    var users = scope.ServiceProvider.GetRequiredService<UserQueries>();
+                    await notifications.BroadcastAsync(users, receipt, receipt.Result[NotificationPrefix.Length..], token);
+                }
+                else if (receipt.ChatId != 0)
+                {
+                    delay = await notifications.DeliverAsync(receipt, token);
+                }
                 await queue.CompleteDeliveryAsync(receipt, UtcNow, delay, token);
             }
         }
@@ -213,10 +264,10 @@ internal sealed class ReceiptImportQueue : BackgroundService, IReceiptImportQueu
     private async Task ProcessAsync(ReceiptRetryQueue queue, QueuedReceipt receipt, CancellationToken cancellationToken)
     {
         var provider = providers.SingleOrDefault(candidate => candidate.Id == receipt.ProviderId);
-        var hasOwner = await queue.HasRegisteredOwnerAsync(receipt, cancellationToken);
-        if (!hasOwner || provider is null)
+        var owner = await queue.GetRegisteredOwnerNameAsync(receipt, cancellationToken);
+        if (owner is null || provider is null)
         {
-            var result = !hasOwner ? "Чек не добавлен: пользователь больше не зарегистрирован."
+            var result = owner is null ? "Чек не добавлен: пользователь больше не зарегистрирован."
                 : "Чек не добавлен: поставщик больше не доступен в Castar.";
             await queue.SetFailureAsync(receipt, result, cancellationToken);
             return;
@@ -230,6 +281,14 @@ internal sealed class ReceiptImportQueue : BackgroundService, IReceiptImportQueu
         {
             await queue.RescheduleAsync(receipt, UtcNow, (error as ReceiptProviderUnavailableException)?.RetryAfterUtc,
                 settings.Receipts.RetryMinutes, cancellationToken);
+            if (receipt.ChatId != 0 && receipt.AcknowledgementMessageId is null)
+            {
+                var acknowledgement = await notifications.NotifyRetryAsync(receipt, cancellationToken);
+                if (acknowledgement is { } messageId)
+                {
+                    await queue.SetAcknowledgementAsync(receipt.ProviderId, receipt.Source, messageId, cancellationToken);
+                }
+            }
             return;
         }
         catch (Exception error) when (ReceiptProviderFailure.GetPermanentMessage(error) is { } message)
@@ -238,13 +297,30 @@ internal sealed class ReceiptImportQueue : BackgroundService, IReceiptImportQueu
             return;
         }
         var purchase = ReceiptPurchase.Create(data, receipt.Source, receipt.MessageId);
-        var successResult = $"Чек добавлен. {data.Name} — {data.Total:F2} {data.Currency}";
+        var successResult = NotificationPrefix + TelegramNotificationDelivery.FormatReceipt(settings, owner, data);
         await queue.CompleteImportAsync(receipt, purchase, provider.Id, data.Id, successResult, cancellationToken);
     }
 
+    internal string? GetScanResult(string key)
+    {
+        lock (scanResults)
+        {
+            return scanResults.GetValueOrDefault(key);
+        }
+    }
 
+    private void RecordScanResult(string key, string result)
+    {
+        lock (scanResults)
+        {
+            if (scanResults.Count >= 128)
+            {
+                scanResults.RemoveAt(0);
+            }
 
-
+            scanResults[key] = result;
+        }
+    }
 
     private void OnSettingsChanged()
     {

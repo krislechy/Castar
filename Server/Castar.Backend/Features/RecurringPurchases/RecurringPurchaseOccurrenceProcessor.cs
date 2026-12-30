@@ -73,6 +73,7 @@ public sealed class RecurringPurchaseOccurrenceProcessor
                 Id = purchaseId,
                 UserId = row.UserId,
                 Name = header.Name,
+                IsTechnical = header.IsTechnical ?? false,
                 Currency = header.Currency,
                 AddedOn = due,
                 RateDate = BudgetTime.BelgradeDate(due),

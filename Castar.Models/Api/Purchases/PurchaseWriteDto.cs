@@ -10,6 +10,10 @@ public sealed record PurchaseWriteDto(string Name, string? RetailPlace, string? 
     {
         get; init;
     }
+    public bool? IsTechnical
+    {
+        get; init;
+    }
     public DateTimeOffset? AddedOnUtc
     {
         get; init;

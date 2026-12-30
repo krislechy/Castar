@@ -134,11 +134,23 @@
      </ListView.ItemContainerStyle>
      <ListView.ItemTemplate><DataTemplate>
       <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="32"/></Grid.ColumnDefinitions>
-       <c:UserAvatar Width="30" Height="30" Margin="0,0,10,0" Photo="{Binding OwnerAvatar, Converter={StaticResource UserAvatarImageConverter}}" UserName="{Binding OwnerName}" VerticalAlignment="Center"/>
-       <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0"><DockPanel><Path Style="{StaticResource BudgetEditedMarker}"/><TextBlock Text="{Binding Name}" FontSize="14" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" Foreground="{DynamicResource Foreground.White}"/></DockPanel><TextBlock Foreground="{StaticResource LedgerMuted}" FontSize="11" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"><TextBlock.Text><MultiBinding StringFormat="{}{0} · {1:dd.MM.yyyy HH:mm}"><Binding Path="OwnerName"/><Binding Path="AddedOn"/></MultiBinding></TextBlock.Text></TextBlock></StackPanel>
-       <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,6,0"><c:MoneyAmount Display="{Binding Amount}" Foreground="{StaticResource LedgerExpense}" FontWeight="SemiBold" FontSize="14"/><ContentControl Style="{StaticResource ExpenseAmountWarning}" ToolTip="{Binding AmountWarning}"/></StackPanel>
+       <ContentControl x:Name="TechnicalWarning" Visibility="Collapsed" Width="30" Height="30" Margin="0,0,10,0"
+                       HorizontalContentAlignment="Center" VerticalContentAlignment="Center" VerticalAlignment="Center"
+                       Content="{DynamicResource Svg.Warning}" ToolTip="Техническая покупка" AutomationProperties.Name="Техническая покупка"/>
+       <c:UserAvatar x:Name="PurchaseAvatar" Width="30" Height="30" Margin="0,0,10,0" Photo="{Binding OwnerAvatar, Converter={StaticResource UserAvatarImageConverter}}" UserName="{Binding OwnerName}" VerticalAlignment="Center"/>
+       <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0"><DockPanel><Path Style="{StaticResource BudgetEditedMarker}"/><TextBlock x:Name="PurchaseTitle" Text="{Binding Name}" FontSize="14" TextTrimming="CharacterEllipsis" FontWeight="SemiBold" Foreground="{DynamicResource Foreground.White}"/></DockPanel><TextBlock Foreground="{StaticResource LedgerMuted}" FontSize="11" Margin="0,3,0,0" TextTrimming="CharacterEllipsis"><TextBlock.Text><MultiBinding StringFormat="{}{0} · {1:dd.MM.yyyy HH:mm}"><Binding Path="OwnerName"/><Binding Path="AddedOn"/></MultiBinding></TextBlock.Text></TextBlock></StackPanel>
+       <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,6,0"><c:MoneyAmount x:Name="PurchaseAmount" Display="{Binding Amount}" Foreground="{StaticResource LedgerExpense}" FontWeight="SemiBold" FontSize="14"/><ContentControl Style="{StaticResource ExpenseAmountWarning}" ToolTip="{Binding AmountWarning}"/></StackPanel>
        <Button x:Name="PurchaseActionsButton" Grid.Column="3" Tag="{Binding}" Style="{StaticResource ExpenseRowActions}" Click="PurchaseActions_Click" AutomationProperties.Name="Действия с покупкой" ContextMenu="{StaticResource PurchaseRowMenu}"><Path Data="{StaticResource Lucide.ellipsis}" Width="18" Height="6" Stretch="Uniform" Stroke="{DynamicResource Foreground.White}" StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"/></Button>
       </Grid>
+     <DataTemplate.Triggers>
+      <DataTrigger Binding="{Binding Source.IsTechnical}" Value="True">
+       <Setter TargetName="PurchaseAvatar" Property="Visibility" Value="Collapsed"/>
+       <Setter TargetName="TechnicalWarning" Property="Visibility" Value="Visible"/>
+       <Setter TargetName="PurchaseTitle" Property="Foreground" Value="{DynamicResource Warning.Svg.Brush}"/>
+       <Setter TargetName="PurchaseAmount" Property="UseForegroundForOriginal" Value="True"/>
+       <Setter TargetName="PurchaseAmount" Property="Foreground" Value="{DynamicResource Warning.Svg.Brush}"/>
+      </DataTrigger>
+     </DataTemplate.Triggers>
      </DataTemplate></ListView.ItemTemplate>
     </ListView>
     <TextBlock x:Name="EmptyPurchases" Text="Нет покупок" Margin="20" TextWrapping="Wrap" TextAlignment="Center" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" Foreground="{StaticResource LedgerMuted}" Visibility="Collapsed"/>

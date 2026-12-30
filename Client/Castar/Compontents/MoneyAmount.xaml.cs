@@ -33,5 +33,14 @@ public partial class MoneyAmount : UserControl
         set => SetValue(AmountAlignmentProperty, value);
     }
 
+    public static readonly DependencyProperty UseForegroundForOriginalProperty =
+        DependencyProperty.Register(nameof(UseForegroundForOriginal), typeof(bool), typeof(MoneyAmount));
+
+    public bool UseForegroundForOriginal
+    {
+        get => (bool)GetValue(UseForegroundForOriginalProperty);
+        set => SetValue(UseForegroundForOriginalProperty, value);
+    }
+
     public MoneyAmount() => InitializeComponent();
 }

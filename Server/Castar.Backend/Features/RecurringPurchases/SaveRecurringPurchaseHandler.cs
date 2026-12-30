@@ -146,6 +146,7 @@ public sealed class SaveRecurringPurchaseHandler
             Template = new(id, header with
             {
                 Currency = currency,
+                IsTechnical = header.IsTechnical ?? previous?.Template.Purchase.IsTechnical,
                 AddedOn = localStart,
                 AddedOnUtc = null
             }, normalizedItems)

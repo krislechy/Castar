@@ -47,7 +47,7 @@ public sealed class EditPurchaseHeaderHandler
         }
 
         var policy = settings.ManualCurrencies;
-        var result = await EditPurchaseAsync(purchaseId, revision, input.Name, input.RetailPlace, input.RetailPlaceAddress, date, input.Currency, policy, token, input.UserId, legacyDate: input.AddedOnUtc is null ? input.AddedOn : null, supportsItemCurrency: supportsItemCurrency);
+        var result = await EditPurchaseAsync(purchaseId, revision, input.Name, input.RetailPlace, input.RetailPlaceAddress, date, input.Currency, policy, token, input.UserId, legacyDate: input.AddedOnUtc is null ? input.AddedOn : null, supportsItemCurrency: supportsItemCurrency, isTechnical: input.IsTechnical);
         if (result == PurchaseMutationResult.InvalidOwner)
         {
             return InvalidInput("Выберите существующего пользователя.");
@@ -68,7 +68,8 @@ public sealed class EditPurchaseHeaderHandler
         CancellationToken cancellationToken = default,
         Guid? userId = null,
         DateTime? legacyDate = null,
-        bool supportsItemCurrency = true)
+        bool supportsItemCurrency = true,
+        bool? isTechnical = null)
     {
         var purchase = await _db.Purchases.WithItems().SingleOrDefaultAsync(x => x.Id == purchaseId, cancellationToken);
         if (purchase is null)
@@ -113,16 +114,17 @@ public sealed class EditPurchaseHeaderHandler
         }
 
         var headerChanged = purchase.Name != name || purchase.RetailPlace != retailPlace || purchase.RetailPlaceAddress != retailPlaceAddress || purchase.AddedOn != addedOn || changingOwner;
-        if (!headerChanged)
+        if (!headerChanged && (isTechnical is null || isTechnical == purchase.IsTechnical))
         {
             return PurchaseMutationResult.Applied;
         }
 
-        if (IsFiscal(_db, purchase))
+        if (headerChanged && IsFiscal(_db, purchase))
         {
             PreserveOriginalReceipt(purchase);
         }
 
+        purchase.IsTechnical = isTechnical ?? purchase.IsTechnical;
         purchase.Name = name;
         if (NormalizeCategoryKeyPart(purchase.RetailPlace) != NormalizeCategoryKeyPart(retailPlace))
         {

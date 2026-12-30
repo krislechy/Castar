@@ -1,5 +1,7 @@
 ﻿using System.Windows.Controls;
 using Castar.Api;
+using Castar.Compontents;
+using Castar.Extensions;
 using System.Windows;
 using System.Windows.Input;
 using System.Windows.Threading;
@@ -84,7 +86,7 @@ internal static class BudgetScreenTests
         };
         var rates = new Dictionary<(string, DateOnly), decimal>();
         var target = new PurchaseRow(manual, "RSD", rates, null);
-        var source = new PurchaseRow(manual with { Id = Guid.NewGuid() }, "RSD", rates, null);
+        var source = new PurchaseRow(manual with { Id = Guid.NewGuid(), IsTechnical = true }, "RSD", rates, null);
         var receipt = new PurchaseRow(manual with { Id = Guid.NewGuid(), CanMerge = false, IsFiscalReceipt = true }, "RSD", rates, null);
         var otherDate = new PurchaseRow(manual with { Id = Guid.NewGuid(), RateDate = date.AddDays(1) }, "RSD", rates, null);
         var list = (ListView)purchases.FindName("PurchasesList");
@@ -97,6 +99,21 @@ internal static class BudgetScreenTests
         {
             window.UpdateLayout();
             var container = (ListViewItem)list.ItemContainerGenerator.ContainerFromItem(target);
+            var technical = (ListViewItem)list.ItemContainerGenerator.ContainerFromItem(source);
+            var warning = purchases.FindResource("Warning.Svg.Brush");
+            Check(container.GetVisualDescendants<UserAvatar>().Single().IsVisible &&
+                !technical.GetVisualDescendants<UserAvatar>().Single().IsVisible &&
+                technical.GetVisualDescendants<ContentControl>().Single(x => x.Name == "TechnicalWarning").IsVisible,
+                "technical warning replaces only the technical avatar");
+            var amount = technical.GetVisualDescendants<MoneyAmount>().Single();
+            Check(technical.GetVisualDescendants<TextBlock>().Single(x => x.Name == "PurchaseTitle").Foreground == warning &&
+                amount.Foreground == warning && ((TextBlock)amount.FindName("OriginalAmount")).Foreground == warning,
+                "technical title and both amounts use the warning color");
+            var editor = new PurchaseEditor(source.Source);
+            var flag = (CheckBox)editor.FindName("TechnicalPurchase");
+            Check(flag.IsChecked == true, "editor restores technical flag");
+            flag.IsChecked = false;
+            Check(editor.Validate().Result && editor.Result?.IsTechnical == false, "editor clears technical flag");
             var menu = (ContextMenu)purchases.FindResource("PurchaseRowMenu");
             var merge = menu.Items.OfType<MenuItem>().Single(item => Equals(item.Header, "Объединить покупки"));
             var cases = new[]

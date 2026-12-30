@@ -16,6 +16,16 @@
         <TextBlock x:Name="OriginalAmount" Typography.NumeralAlignment="Tabular"
                    Text="{Binding Display.Original, ElementName=Control, TargetNullValue='', FallbackValue=''}"
                    TextAlignment="{Binding AmountAlignment, ElementName=Control}"
-                   Style="{StaticResource ViewStatus}" Margin="0" FontSize="12" FontWeight="Normal"/>
+                   Margin="0" FontSize="12" FontWeight="Normal">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock" BasedOn="{StaticResource ViewStatus}">
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding UseForegroundForOriginal, ElementName=Control}" Value="True">
+                            <Setter Property="Foreground" Value="{Binding Foreground, ElementName=Control}"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
     </StackPanel>
 </UserControl>

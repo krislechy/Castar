@@ -56,6 +56,7 @@
                 <Path Style="{StaticResource PurchaseFormFieldIcon}" Data="{StaticResource Lucide.clock}"/>
             </Grid>
         </Grid>
+        <CheckBox x:Name="TechnicalPurchase" Content="Техническая" Margin="0,12,0,4"/>
       </StackPanel>
     </Grid>
 </UserControl>

@@ -18,6 +18,7 @@ public partial class PurchaseEditor : UserControl
     {
         original = purchase;
         InitializeComponent();
+        TechnicalPurchase.IsChecked = purchase.IsTechnical;
         PurchaseName.Text = purchase.Name;
         RetailPlace.Text = purchase.RetailPlace ?? "";
         RetailPlaceAddress.Text = purchase.RetailPlaceAddress ?? "";
@@ -74,6 +75,7 @@ public partial class PurchaseEditor : UserControl
         Result = new(name, place, address, DateTime.SpecifyKind(date, DateTimeKind.Unspecified))
         {
             UserId = owner is not null && owner.Id != original.UserId ? owner.Id : null,
+            IsTechnical = TechnicalPurchase.IsChecked == true,
             AddedOnUtc = date == original.AddedOn ? original.AddedOnUtc : null
         };
         return new(true, null);

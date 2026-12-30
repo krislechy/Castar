@@ -1,6 +1,6 @@
-## Castar 0.11.32
+## Castar 0.11.33
 
-- Вверху сканера на iPhone постоянно видны счётчики текущего сеанса. Слева — чеки в очереди, справа — сохранённые покупки.
-- Табло становится зелёным, когда все принятые чеки добавлены. Ошибки и дубликаты не увеличивают число покупок.
+- При добавлении и редактировании покупки можно поставить галочку «Техническая». В списке вместо аватара появится оранжевый значок предупреждения, а название и суммы станут оранжевыми.
+- Отметка сохраняется и для повторяющихся покупок. Она не меняет расчёты и статистику. Для сохранения отметки обновите сервер до 0.11.33.
 
-[Развёртывание Windows и Linux](https://github.com/krislechy/Castar/blob/v0.11.32/Server/Castar.Server/DEPLOYMENT.md) · [Развёртывание на iPhone](https://github.com/krislechy/Castar/blob/v0.11.32/Server/Castar.Server.iOS/DEPLOYMENT.md)
+[Развёртывание Windows и Linux](https://github.com/krislechy/Castar/blob/v0.11.33/Server/Castar.Server/DEPLOYMENT.md) · [Развёртывание на iPhone](https://github.com/krislechy/Castar/blob/v0.11.33/Server/Castar.Server.iOS/DEPLOYMENT.md)

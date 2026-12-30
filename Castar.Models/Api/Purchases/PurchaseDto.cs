@@ -8,6 +8,10 @@ public sealed record PurchaseDto(Guid Id, Guid UserId, string Name, decimal Tota
     {
         get; init;
     }
+    public bool IsTechnical
+    {
+        get; init;
+    }
     public DateTimeOffset? AddedOnUtc
     {
         get; init;

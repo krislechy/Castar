@@ -38,6 +38,7 @@ internal sealed class DatabaseChecks
             ("Architecture boundaries", Architecture),
             ("Fresh SQLite migrations and FK enforcement", Fresh),
             ("Legacy SQLite adoption, financial preservation and migration repeat", Existing),
+            ("Technical purchase creation, compatibility and edits", TechnicalPurchase),
             ("Classification history and stale revisions", Classification),
             ("Concurrent purchase mutation", Concurrent),
             ("Receipt and queue result commit atomically across scopes", ReceiptAtomic),
@@ -142,6 +143,7 @@ internal sealed class DatabaseChecks
         var saved = await db.Purchases.Include(p => p.Items).Include(p => p.Adjustment).SingleAsync();
         Equal(77.77m, saved.GetAmountsByCurrency().Single().Amount, "receipt total survives item amount migration");
         Equal(27.77m, saved.Adjustment!.Amount, "receipt discrepancy represented exactly");
+        Check(!saved.IsTechnical, "legacy purchases remain ordinary");
         Check(!saved.IsManual, "legacy receipt is excluded from manual merge");
         Equal(123.45m, (await db.Incomes.SingleAsync()).Sum, "income amount preserved");
         var date = saved.AddedOn;
@@ -180,6 +182,40 @@ internal sealed class DatabaseChecks
         p.Items.Add(new Item { Name = name, Quantity = 2.5, Price = 12.34m, Currency = "RSD", CategoryState = ItemCategoryState.Pending });
         await new CreatePurchaseHandler(db).AddAsync(p);
         return (p.Id, p.Items.Single().Id, category, user.Id);
+    }
+
+    private async Task TechnicalPurchase()
+    {
+        await using var db = await FreshContext("technical");
+        var owner = (await Seed(db)).Owner;
+        var settings = new SettingsModel();
+        var create = new CreateManualPurchaseHandler(new PurchaseQueries(db), new CreatePurchaseHandler(db),
+            new UserQueries(db), settings, db, new RecordedEvents());
+        var edit = new EditPurchaseHeaderHandler(db, settings);
+        var id = Guid.NewGuid();
+        var header = new PurchaseWriteDto("Technical", null, null, new DateTime(2026, 12, 1, 12, 0, 0))
+        {
+            UserId = owner,
+            IsTechnical = true
+        };
+        await create.HandleAsync(new(id, header, [new("Item", 2, 12.34m)]), true, default);
+        async Task Verify(bool expected, long revision)
+        {
+            db.ChangeTracker.Clear();
+            var purchase = await db.Purchases.Include(x => x.Items).SingleAsync(x => x.Id == id);
+            var dto = PurchaseModel.PurchaseDtoFrom(purchase, null, purchase.Items, deferItems: false);
+            Check(dto.IsTechnical == expected && dto.Revision == revision && dto.UserId == owner, "technical flag and revision");
+            Equal(24.68m, dto.TotalSum, "technical flag preserves amount");
+        }
+
+        await Verify(true, 0);
+        var legacy = header with { Name = "Renamed", IsTechnical = null };
+        await edit.HandleAsync(id, 0, legacy, true, default);
+        await Verify(true, 1);
+        await edit.HandleAsync(id, 1, legacy with { IsTechnical = false }, true, default);
+        await Verify(false, 2);
+        await edit.HandleAsync(id, 2, legacy with { IsTechnical = true }, true, default);
+        await Verify(true, 3);
     }
 
     private async Task Classification()

@@ -98,6 +98,7 @@ public static class PurchaseModel
             AddedOnUtc = purchase.AddedOn is { } dateUtc ? BudgetTime.AsUtc(dateUtc) : null,
             RateDate = purchase.RateDate,
             Revision = purchase.Revision,
+            IsTechnical = purchase.IsTechnical,
             HasReceiptSource = PurchaseFacts.HasReceiptSource(purchase),
             IsFiscalReceipt = isFiscal,
             CanMerge = PurchaseAggregate.CanMerge(purchase),

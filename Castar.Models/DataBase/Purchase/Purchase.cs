@@ -89,6 +89,10 @@ namespace Castar.Models.DataBase
         {
             get; set;
         }
+        public bool IsTechnical
+        {
+            get; set;
+        }
         public long Revision
         {
             get; set;

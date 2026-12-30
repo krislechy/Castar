@@ -89,6 +89,7 @@ public sealed class CreateManualPurchaseHandler
             AddedOn = date,
             Currency = currency,
             Name = header.Name,
+            IsTechnical = header.IsTechnical ?? false,
             RetailPlace = header.RetailPlace,
             RetailPlaceAddress = header.RetailPlaceAddress
         };

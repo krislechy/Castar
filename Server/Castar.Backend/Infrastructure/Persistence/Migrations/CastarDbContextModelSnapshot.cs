@@ -329,6 +329,9 @@ partial class CastarDbContextModelSnapshot : ModelSnapshot
                 b.Property<bool>("IsManual")
                     .HasColumnType("INTEGER");
 
+                b.Property<bool>("IsTechnical")
+                    .HasColumnType("INTEGER");
+
                 b.Property<string>("OriginalReceiptSnapshot")
                     .HasColumnType("TEXT");
 

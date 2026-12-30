@@ -81,7 +81,7 @@ public partial class ManualPurchaseEditor : UserControl
         header = new PurchaseEditor(
             new(purchaseId, originalHeader?.UserId ?? Guid.Empty, originalHeader?.Name ?? "", 0,
                 originalHeader?.Currency ?? defaultCurrency, 0, originalHeader?.AddedOn ?? localDate,
-                originalHeader?.RetailPlace, originalHeader?.RetailPlaceAddress, []),
+                originalHeader?.RetailPlace, originalHeader?.RetailPlaceAddress, []) { IsTechnical = originalHeader?.IsTechnical ?? false },
             owners, manualEntry: true);
         HeaderFields.Content = header;
         ScheduleZonePicker.SelectionChanged += (_, _) =>
